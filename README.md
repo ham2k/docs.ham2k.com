@@ -1,3 +1,74 @@
 # docs.ham2k.com
 
-Documentation site for Ham2K.
+The documentation site for Ham2K apps. It is a library of **manuals**, each with
+its own cover page, sections and sidebar, written in Markdown and built into a
+static site with [Astro Starlight](https://starlight.astro.build).
+
+To fix or add to a page, see [CONTRIBUTING.md](CONTRIBUTING.md). This file is
+about the site itself.
+
+## Running it
+
+You need Node 24 (`mise install` picks it up from `mise.toml`).
+
+```sh
+npm install
+npm run dev        # http://localhost:4321, reloads as you edit
+```
+
+Search does not work in `dev`: the index is made by the build. To try it, and to
+see exactly what will be published:
+
+```sh
+npm run build      # into dist/; fails on a broken internal link
+npm run preview    # serves dist/
+```
+
+`npm run check` type-checks the config and components and validates every
+page's frontmatter.
+
+## How it is laid out
+
+```
+src/
+  manuals.mjs              the list of manuals: ids, titles, sections
+  content/docs/
+    index.mdx              the library page (one card per manual)
+    logger/                one folder per manual, named by its id
+      index.md             the manual's cover page
+      getting-started/     one folder per section
+        introduction.md    a page
+    es/                    a translation: the same tree, one language down
+      logger/index.md
+  components/
+    ManualList.astro       the cards on the library page
+    Hero.astro             the top of the library page and of each cover
+  styles/ham2k.css         Ham2K's colours and heading typeface
+  assets/                  images shared between pages
+public/                    files served as they are (favicons)
+astro.config.mjs           site settings, languages, plugins
+```
+
+English pages are at the root (`/logger/…`) and each other language under its
+code (`/es/logger/…`). A page that has not been translated is served in English,
+with a notice, at the translated address.
+
+## Adding a manual
+
+1. Add an entry to `src/manuals.mjs`: an `id`, an icon, a title and description,
+   and its sections. The sidebar and the library page's card both come from it.
+2. Create `src/content/docs/<id>/index.md` as its cover (copy an existing one),
+   and a folder for each section with at least one page in it.
+
+To add a section to a manual, add it to that manual's `sections` and create the
+folder. Pages inside a section need no registration.
+
+## Adding a language
+
+1. Add it to `locales` in `astro.config.mjs`.
+2. Add its titles to `src/manuals.mjs`, next to `en` and `es`.
+3. Create `src/content/docs/<code>/` and translate pages into it, keeping the
+   English file names and folders.
+
+Starlight's own interface text (search, "On this page", and so on) already comes
+in most languages.

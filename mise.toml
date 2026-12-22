@@ -1,0 +1,8 @@
+[tools]
+node = "24"
+
+[tasks]
+dev = { run = "npm run dev", description = "Local site with live reload on http://localhost:4321" }
+build = { run = "npm run build", description = "Production build into dist/, including the search index" }
+preview = { run = "npm run preview", description = "Serve the production build locally (search works here, not in dev)" }
+check = { run = "npm run check", description = "Type-check the config and validate page frontmatter" }

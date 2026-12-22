@@ -1,0 +1,21 @@
+---
+// The library page's list of manuals: one card per entry in src/manuals.mjs,
+// in the language of the page it is on.
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { localized, manuals } from '../manuals.mjs';
+
+const { lang, locale } = Astro.locals.starlightRoute;
+const base = locale ? `/${locale}` : '';
+---
+
+<CardGrid>
+  {
+    manuals.map((manual) => (
+      <LinkCard
+        title={localized(manual.title, lang)}
+        description={localized(manual.description, lang)}
+        href={`${base}/${manual.id}/`}
+      />
+    ))
+  }
+</CardGrid>

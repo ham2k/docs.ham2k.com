@@ -1,0 +1,29 @@
+/* Ham2K's teal (ham2k.com's brand colour, rgb(0 103 131)) as Starlight's accent. */
+:root {
+  --sl-color-accent-low: #00303d;
+  --sl-color-accent: #0082a6;
+  --sl-color-accent-high: #b8e4f1;
+  --ham2k-font-heading: 'Outfit Variable', var(--__sl-font);
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #d3edf5;
+  --sl-color-accent: #006783;
+  --sl-color-accent-high: #00384a;
+}
+
+/* Headings and the site title use ham2k.com's typeface; body text stays on the
+   reader's system font. */
+h1,
+h2,
+h3,
+h4,
+.site-title {
+  font-family: var(--ham2k-font-heading);
+}
+
+/* Screenshots get a hairline so a white one doesn't bleed into a white page. */
+.sl-markdown-content img {
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.5rem;
+}
