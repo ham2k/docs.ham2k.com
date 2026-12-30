@@ -1,0 +1,43 @@
+---
+// The logo and title at the start of the header bar. This replaces Starlight's
+// SiteTitle, which prints the site's name: the logo already says "Ham2K" here,
+// so the text beside it doesn't repeat it. The site's full name, `title` in
+// astro.config.mjs, still names the browser tab and search results.
+import logo from '../assets/ham2k-logo.svg';
+
+const titles: Record<string, string> = {
+  en: 'Docs & Guides',
+  es: 'Docs y guías',
+};
+
+const { lang, siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+<a href={siteTitleHref} class="site-title sl-flex">
+  <img src={logo.src} width={logo.width} height={logo.height} alt="Ham2K" />
+  <span>{titles[lang] ?? titles.en}</span>
+</a>
+
+<style>
+  .site-title {
+    align-items: center;
+    gap: var(--sl-nav-gap);
+    min-width: 0;
+    color: #fff;
+    font-family: var(--ham2k-font-title);
+    font-size: var(--sl-text-h4);
+    font-weight: 900;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  span {
+    overflow: hidden;
+  }
+
+  img {
+    /* A little taller than the text line, as in the apps. */
+    height: calc(var(--sl-nav-height) - 0.75rem);
+    width: auto;
+  }
+</style>

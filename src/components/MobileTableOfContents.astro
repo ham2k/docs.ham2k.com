@@ -1,0 +1,294 @@
+---
+// The bar under the header when there is no room for the table of contents on
+// the right. On a phone it has two rows of dropdowns:
+//
+//   the manual
+//   the chapter  |  the header you've scrolled to
+//
+// Where the sidebar is in view, it already has the first two, so only the
+// header is left. That dropdown is Starlight's own, which follows the scroll;
+// the global styles below only change how it looks.
+import type { StarlightRouteData } from '@astrojs/starlight/route-data';
+import Default from '@astrojs/starlight/components/MobileTableOfContents.astro';
+import { Icon } from '@astrojs/starlight/components';
+import ManualPicker from './ManualPicker.astro';
+
+type Entry = StarlightRouteData['sidebar'][number];
+type Link = Extract<Entry, { type: 'link' }>;
+
+const { entry, hasSidebar, sidebar, toc } = Astro.locals.starlightRoute;
+const { isPageWithTopic } = Astro.locals.starlightSidebarTopics;
+
+const linksIn = (item: Entry): Link[] =>
+  item.type === 'link' ? [item] : item.entries.flatMap(linksIn);
+const sections = sidebar.map((item) => ({
+  label: item.type === 'group' ? item.label : undefined,
+  links: linksIn(item),
+}));
+const chapter =
+  sections.flatMap(({ links }) => links).find((link) => link.isCurrent)?.label ?? entry.data.title;
+---
+
+{
+  toc && (
+    <div class="chapter-bar print:hidden">
+      {hasSidebar && isPageWithTopic && (
+        <div class="manual-row">
+          <ManualPicker bar />
+        </div>
+      )}
+      <div class="chapter-row">
+        {hasSidebar && (
+          <details class="chapters" data-dropdown>
+            <summary>
+              <span class="current">{chapter}</span>
+              <Icon name="down-caret" class="caret" size="1.25rem" />
+            </summary>
+            <nav class="menu" aria-label={Astro.locals.t('sidebarNav.accessibleLabel')}>
+              {sections.map(({ label, links }) => (
+                <>
+                  {label && <h2>{label}</h2>}
+                  <ul>
+                    {links.map(({ href, isCurrent, label: title }) => (
+                      <li>
+                        <a href={href} aria-current={isCurrent ? 'page' : undefined}>
+                          {title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ))}
+            </nav>
+          </details>
+        )}
+        <Default />
+      </div>
+    </div>
+  )
+}
+
+<script>
+  import '../scripts/dropdowns';
+</script>
+
+<style>
+  .chapter-bar {
+    position: fixed;
+    z-index: var(--sl-z-index-toc);
+    top: var(--sl-nav-height);
+    inset-inline: var(--sl-content-inline-start, 0) 0;
+    height: var(--sl-mobile-toc-height);
+    border-bottom: 1px solid var(--sl-color-gray-5);
+    background-color: var(--sl-color-bg-nav);
+  }
+
+  .manual-row {
+    height: 50%;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+
+  .manual-row > :global(details) {
+    height: 100%;
+  }
+
+  .chapter-row {
+    display: flex;
+    height: 50%;
+  }
+
+  .chapters {
+    flex: 1;
+    min-width: 0;
+    border-inline-end: 1px solid var(--sl-color-gray-5);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 100%;
+    padding-inline: 1rem 0.5rem;
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    outline-offset: var(--sl-outline-offset-inside);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .current {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .caret {
+    flex-shrink: 0;
+  }
+
+  details[open] > summary .caret {
+    transform: rotate(180deg);
+  }
+
+  .menu {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    max-height: calc(85vh - var(--sl-nav-height) - var(--sl-mobile-toc-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem 1rem 1rem;
+    border-block: 1px solid var(--sl-color-gray-5);
+    background-color: var(--sl-color-black);
+    box-shadow: var(--sl-shadow-md);
+  }
+
+  .menu h2 {
+    margin-top: 0.75rem;
+    font-size: var(--sl-text-base);
+    font-weight: 600;
+  }
+
+  .menu h2:first-child {
+    margin-top: 0;
+  }
+
+  .menu ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .menu a {
+    display: block;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.25rem;
+    color: var(--sl-color-gray-2);
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .menu a:hover {
+    color: var(--sl-color-white);
+  }
+
+  .menu a[aria-current] {
+    background-color: var(--sl-color-text-accent);
+    color: var(--sl-color-text-invert);
+    font-weight: 600;
+  }
+
+  @media (min-width: 50rem) {
+    .manual-row,
+    .chapters {
+      display: none;
+    }
+
+    .chapter-row {
+      height: 100%;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Two rows need more room under the header than Starlight's one. */
+  @media (max-width: 49.99rem) {
+    :root[data-has-toc] {
+      --sl-mobile-toc-height: 5.5rem;
+    }
+  }
+
+  .chapter-bar mobile-starlight-toc {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .chapter-bar mobile-starlight-toc :is(nav, details, summary) {
+    height: 100%;
+  }
+
+  .chapter-bar mobile-starlight-toc nav {
+    position: static;
+    border: 0;
+    background: none;
+  }
+
+  .chapter-bar mobile-starlight-toc summary {
+    gap: 0.25rem;
+    padding: 0 0.75rem 0 1rem;
+    border: 0;
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+  }
+
+  .chapter-bar .display-current {
+    flex: 1;
+  }
+
+  /* The current header is the label. "In this chapter" is out of sight, but
+     still there for screen readers, and its arrow goes after the header. */
+  .chapter-bar .toggle {
+    order: 1;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sl-color-white);
+    font-size: 0;
+  }
+
+  .chapter-bar .toggle .caret {
+    --sl-icon-size: 1.25rem !important;
+    transform: rotate(90deg);
+  }
+
+  .chapter-bar details[open] .toggle .caret {
+    transform: rotate(-90deg);
+  }
+
+  /* The list of headers looks like the list of chapters (`.menu`, above). */
+  .chapter-bar mobile-starlight-toc .dropdown {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    margin: 0;
+    padding: 0.75rem 1rem 1rem;
+    border: solid var(--sl-color-gray-5);
+    border-width: 1px 0;
+  }
+
+  /* Keeps the current entry off the edge when a long list opens scrolled to it. */
+  .chapter-bar :is(.menu, .dropdown) a {
+    scroll-margin-block: 1rem;
+  }
+
+  .chapter-bar .dropdown a {
+    --pad-inline: 0.75rem;
+    padding-block: 0.4rem;
+    border: 0;
+    border-radius: 0.25rem;
+    color: var(--sl-color-gray-2);
+    font-size: inherit;
+    line-height: 1.4;
+  }
+
+  .chapter-bar .dropdown a:hover {
+    color: var(--sl-color-white);
+  }
+
+  .chapter-bar .dropdown a[aria-current]:is(a, :hover, :focus) {
+    background-color: var(--sl-color-text-accent);
+    color: var(--sl-color-text-invert);
+    font-weight: 600;
+  }
+
+  /* No check mark: the color says it. */
+  .chapter-bar .dropdown a[aria-current]::after {
+    content: none;
+  }
+</style>

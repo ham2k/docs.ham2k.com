@@ -3,7 +3,9 @@
   --sl-color-accent-low: #00303d;
   --sl-color-accent: #0082a6;
   --sl-color-accent-high: #b8e4f1;
-  --ham2k-font-heading: 'Outfit Variable', var(--__sl-font);
+  --sl-font: 'Roboto Variable';
+  --ham2k-font-title: 'Roboto Slab Variable', var(--__sl-font);
+  --ham2k-teal: #006783;
 }
 
 :root[data-theme='light'] {
@@ -12,18 +14,126 @@
   --sl-color-accent-high: #00384a;
 }
 
-/* Headings and the site title use ham2k.com's typeface; body text stays on the
-   reader's system font. */
-h1,
-h2,
-h3,
-h4,
-.site-title {
-  font-family: var(--ham2k-font-heading);
+/* The header bar follows the apps': teal in both themes, with a white title
+   (src/components/SiteTitle.astro), white icons, and a white rounded search field.
+   Only the bar's own pieces are colored here, because the search dialog lives inside it
+   and keeps the theme's colors. */
+.page > .header {
+  background-color: var(--ham2k-teal);
+  border-bottom-color: transparent;
+}
+
+.header .title-wrapper {
+  /* Room for the taller logo inside a wrapper that clips. */
+  margin-block: -0.5rem;
+}
+
+.header .social-icons a,
+.header .right-group label,
+.header button[data-open-modal] {
+  color: #fff;
+}
+
+.header .social-icons a:hover,
+.header .right-group label:hover {
+  color: #d3edf5;
+}
+
+.header .social-icons::after {
+  border-color: rgb(255 255 255 / 0.35);
+}
+
+.header :is(a, button, select):focus-visible {
+  outline-color: #fff;
+}
+
+@media (min-width: 50rem) {
+  .header button[data-open-modal] {
+    border-color: transparent;
+    border-radius: 999px;
+    padding-inline: 1rem 0.75rem;
+    background-color: #fff;
+    color: #3f484c;
+  }
+
+  .header button[data-open-modal]:hover {
+    border-color: #b8e4f1;
+    color: #000;
+  }
+
+  .header button[data-open-modal] > kbd {
+    background-color: #e3eaed;
+    color: #3f484c;
+  }
+}
+
+/* On a phone, the round menu button opens a short panel with links and settings
+   (src/components/MobileMenuFooter.astro). The manuals and chapters are in the bar
+   of dropdowns, so the sidebar's own are hidden wherever that bar is shown. */
+@media (max-width: 49.99rem) {
+  [data-has-toc] .sidebar-content > .manual-picker,
+  [data-has-toc] .sidebar-content > sl-sidebar-state-persist {
+    display: none;
+  }
+
+  [data-has-toc] .sidebar-pane {
+    inset-block-end: auto;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+    box-shadow: var(--sl-shadow-md);
+  }
+
+  [data-has-toc] .sidebar-content {
+    padding-top: 0;
+  }
 }
 
 /* Screenshots get a hairline so a white one doesn't bleed into a white page. */
 .sl-markdown-content img {
   border: 1px solid var(--sl-color-hairline);
   border-radius: 0.5rem;
+}
+
+/* A screenshot of a phone or a narrow window would fill the screen at the full
+   width of the text; wide ones are not affected. */
+.sl-markdown-content img {
+  max-height: 30rem;
+  width: auto;
+}
+
+/* Text for one system only (src/plugins/system-keys.mjs). A script in the page's head
+   marks readers who aren't on a Mac; without it, the Mac's version shows. */
+:root:not([data-keys='pc']) .on-pc,
+:root[data-keys='pc'] .on-mac {
+  display: none;
+}
+
+/* The keys of a shortcut stay on one line. */
+.shortcut {
+  white-space: nowrap;
+}
+
+/* The dash in Ctrl-K: the keycaps make it unnecessary, but copied text keeps it.
+   (Text hidden with `display: none` isn't copied.) */
+.key-dash {
+  font-size: 0;
+}
+
+/* Keystrokes look like small keycaps: a faint border, a little heavier at the
+   bottom. The side margin separates keys pressed together (<kbd>⌘</kbd><kbd>K</kbd>);
+   the zero one undoes Starlight's space between siblings. */
+.sl-markdown-content kbd {
+  display: inline-block;
+  margin: 0 0.1em;
+  min-width: 1.6em;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--sl-color-gray-5);
+  border-bottom-width: 2px;
+  border-radius: 0.3rem;
+  background-color: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+  font-family: var(--__sl-font);
+  font-size: 0.8em;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
 }

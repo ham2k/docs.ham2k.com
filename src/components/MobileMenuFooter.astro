@@ -1,0 +1,58 @@
+---
+// What the round menu button opens on a phone: the links and settings that are
+// in the header bar on wider screens. Starlight shows this under the sidebar;
+// src/styles/ham2k.css hides the sidebar there, because the bar of dropdowns
+// (MobileTableOfContents.astro) already has the manuals and chapters.
+import config from 'virtual:starlight/user-config';
+import { Icon } from '@astrojs/starlight/components';
+import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import { localized } from '../manuals.mjs';
+
+const { lang } = Astro.locals.starlightRoute;
+---
+
+<ul>
+  {
+    (config.social ?? []).map(({ href, icon, label }) => (
+      <li>
+        <a href={href} rel="me">
+          {label} <Icon name={icon} size="1.25rem" />
+        </a>
+      </li>
+    ))
+  }
+  <li>
+    <span aria-hidden="true">{localized({ en: 'Theme', es: 'Tema' }, lang)}</span>
+    <ThemeSelect />
+  </li>
+  <li>
+    <span aria-hidden="true">{localized({ en: 'Language', es: 'Idioma' }, lang)}</span>
+    <LanguageSelect />
+  </li>
+</ul>
+
+<style>
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  li,
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3rem;
+    color: var(--sl-color-white);
+  }
+
+  li + li {
+    border-top: 1px solid var(--sl-color-gray-5);
+  }
+
+  a {
+    flex: 1;
+    text-decoration: none;
+  }
+</style>

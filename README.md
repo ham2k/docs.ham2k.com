@@ -33,7 +33,7 @@ page's frontmatter.
 src/
   manuals.mjs              the list of manuals: ids, titles, sections
   content/docs/
-    index.mdx              the library page (one card per manual)
+    index.mdx              the library page
     logger/                one folder per manual, named by its id
       index.md             the manual's cover page
       getting-started/     one folder per section
@@ -41,9 +41,15 @@ src/
     es/                    a translation: the same tree, one language down
       logger/index.md
   components/
-    ManualList.astro       the cards on the library page
+    ManualList.astro       the manuals on the library page
     Hero.astro             the top of the library page and of each cover
-  styles/ham2k.css         Ham2K's colours and heading typeface
+    Sidebar.astro          the sidebar, with the manual dropdown at the top
+    ManualPicker.astro     the dropdown that switches manuals
+    MobileTableOfContents.astro
+                           the bar of dropdowns under the header on narrow screens
+    MobileMenuFooter.astro the links and settings in the menu on phones
+    SiteTitle.astro        the logo and title in the header bar
+  styles/ham2k.css         Ham2K's colors, fonts and header bar
   assets/                  images shared between pages
 public/                    files served as they are (favicons)
 astro.config.mjs           site settings, languages, plugins
@@ -70,5 +76,6 @@ folder. Pages inside a section need no registration.
 3. Create `src/content/docs/<code>/` and translate pages into it, keeping the
    English file names and folders.
 
-Starlight's own interface text (search, "On this page", and so on) already comes
-in most languages.
+Starlight's own interface text (search, "Edit page", and so on) already comes
+in most languages. The few phrases we word
+our own way are in `src/content/i18n/<code>.json`.

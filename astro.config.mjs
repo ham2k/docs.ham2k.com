@@ -1,10 +1,12 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
 import starlightSidebarTopics from 'starlight-sidebar-topics';
 
 import { manuals } from './src/manuals.mjs';
+import { systemKeys, systemKeysScript } from './src/plugins/system-keys.mjs';
 
 // Each manual gets its own sidebar: one group per section, filled from the
 // pages in that section's folder.
@@ -22,22 +24,39 @@ const topics = manuals.map((manual) => ({
 
 export default defineConfig({
   site: 'https://docs.ham2k.com',
+  // Shows each reader the keyboard shortcuts of their own system.
+  markdown: { processor: satteri({ mdastPlugins: [systemKeys()] }) },
   integrations: [
     starlight({
       title: 'Ham2K Docs',
       description: 'Manuals and technical documentation for Ham2K apps.',
-      logo: { src: './src/assets/ham2k-logo.png', alt: '' },
       favicon: '/favicon-32x32.png',
       head: [
         { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32' } },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
+        { tag: 'script', content: systemKeysScript },
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/ham2k/docs.ham2k.com' }],
       editLink: { baseUrl: 'https://github.com/ham2k/docs.ham2k.com/edit/main/' },
       lastUpdated: true,
-      customCss: ['@fontsource-variable/outfit', './src/styles/ham2k.css'],
+      customCss: [
+        '@fontsource-variable/roboto',
+        '@fontsource-variable/roboto/wght-italic.css',
+        '@fontsource-variable/roboto-slab',
+        './src/styles/ham2k.css',
+      ],
       // Ours keeps a cover image's shape; Starlight's crops it square.
-      components: { Hero: './src/components/Hero.astro' },
+      // Our header shows the logo with a title that doesn't repeat "Ham2K".
+      components: {
+        Hero: './src/components/Hero.astro',
+        // Switches manuals with a dropdown.
+        Sidebar: './src/components/Sidebar.astro',
+        // On narrow screens, dropdowns for the manual, the chapter and its headers.
+        MobileTableOfContents: './src/components/MobileTableOfContents.astro',
+        // On a phone, the round menu button has only links and settings.
+        MobileMenuFooter: './src/components/MobileMenuFooter.astro',
+        SiteTitle: './src/components/SiteTitle.astro',
+      },
 
       // English lives at the root (/logger/…); other languages under their
       // code (/es/logger/…). A page with no translation shows the English one

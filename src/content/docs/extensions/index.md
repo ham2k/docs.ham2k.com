@@ -1,16 +1,22 @@
 ---
 title: Ham2K Extensions Technical Docs
-description: Build extensions for Ham2K apps and publish them to the catalog.
+description: Build extensions for Ham2K Power Logger and publish them to the catalog.
 template: splash
 hero:
-  tagline: Build extensions for Ham2K apps and publish them to the catalog.
+  tagline: Build extensions for Ham2K Power Logger and publish them to the catalog.
   actions:
     - text: Start reading
-      link: /extensions/getting-started/introduction/
+      link: /extensions/basics/intro/
       icon: right-arrow
+    - text: Browse the catalog
+      link: https://catalog.ham2k.net
+      icon: external
+      variant: minimal
 ---
 
 ## In these docs
 
-- **[Getting Started](/extensions/getting-started/introduction/)**: what an extension is, and how to build your first one.
-- **[Reference](/extensions/reference/manifest/)**: the details, to look up as you need them.
+- **[The Basics](/extensions/basics/intro/)**: what an extension is, a first project from an empty folder, how extensions run, the manifest and the host API.
+- **[Hook Reference](/extensions/hooks/how-hooks-work/)**: one page for each kind of thing an extension can add, from lookups and spots to panels and radio control.
+- **[Building and Shipping](/extensions/shipping/guidelines/)**: what operators expect of an extension, packaging it, and publishing it to the catalog.
+- **[Development Tools](/extensions/tools/agents/)**: a file for the coding agent working beside you, and the tools in the app's own repository.

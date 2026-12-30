@@ -34,7 +34,7 @@ if (image) {
 const hasImage = Boolean(image);
 ---
 
-<div class:list={['hero', { 'with-image': hasImage }]}>
+<div class:list={['hero', { 'with-image': hasImage, compact: !hasImage && actions.length === 0 }]}>
   {
     darkImage && (
       <Image
@@ -120,6 +120,16 @@ const hasImage = Boolean(image);
   @media (min-width: 50rem) {
     .hero {
       padding-block: clamp(2rem, calc(1rem + 6vmin), 6rem);
+    }
+
+    /* Only a title and tagline, as on the library page: leave the room to
+       what follows. */
+    .hero.compact {
+      padding-block: 1.5rem 0.5rem;
+    }
+
+    .hero.compact h1 {
+      font-size: var(--sl-text-5xl);
     }
 
     .hero.with-image {

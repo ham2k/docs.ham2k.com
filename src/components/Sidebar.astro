@@ -1,0 +1,13 @@
+---
+// Starlight's sidebar with a dropdown above it to switch manuals. It replaces
+// the list that starlight-sidebar-topics shows, which takes a third of the
+// screen with every manual always in view.
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+import ManualPicker from './ManualPicker.astro';
+
+const { hasSidebar } = Astro.locals.starlightRoute;
+const { isPageWithTopic } = Astro.locals.starlightSidebarTopics;
+---
+
+{hasSidebar && isPageWithTopic && <ManualPicker />}
+<Default><slot /></Default>

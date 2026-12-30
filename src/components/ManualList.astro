@@ -1,21 +1,166 @@
 ---
-// The library page's list of manuals: one card per entry in src/manuals.mjs,
-// in the language of the page it is on.
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+// The library page's list of manuals, built from src/manuals.mjs in the
+// language of the page it is on. The manual marked `featured` there gets a wide
+// panel with the app's picture; the others are plain links under it.
+import { Image } from 'astro:assets';
+import { Icon } from '@astrojs/starlight/components';
+import screenshot from '../assets/power-logger-desktop.png';
 import { localized, manuals } from '../manuals.mjs';
 
 const { lang, locale } = Astro.locals.starlightRoute;
 const base = locale ? `/${locale}` : '';
+
+const list = manuals.map((manual) => ({
+  title: localized(manual.title, lang),
+  description: localized(manual.description, lang),
+  href: `${base}/${manual.id}/`,
+  featured: manual.featured,
+}));
+const featured = list.filter((manual) => manual.featured);
+const others = list.filter((manual) => !manual.featured);
+const open = localized({ en: 'Open the guide', es: 'Abrir la guía' }, lang);
 ---
 
-<CardGrid>
+<div class="manuals not-content">
   {
-    manuals.map((manual) => (
-      <LinkCard
-        title={localized(manual.title, lang)}
-        description={localized(manual.description, lang)}
-        href={`${base}/${manual.id}/`}
-      />
+    featured.map(({ title, description, href }) => (
+      <div class="featured">
+        <div class="copy">
+          <h2>
+            <a href={href}>{title}</a>
+          </h2>
+          <p>{description}</p>
+          {/* The title's link covers the whole panel; this only looks like a button. */}
+          <span class="button" aria-hidden="true">
+            {open} <Icon name="right-arrow" size="1.25rem" />
+          </span>
+        </div>
+        <Image src={screenshot} alt="" width={1100} loading="eager" />
+      </div>
     ))
   }
-</CardGrid>
+  <ul class="others">
+    {
+      others.map(({ title, description, href }) => (
+        <li>
+          <h2>
+            <a href={href}>{title}</a>
+          </h2>
+          <p>{description}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .manuals {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .featured {
+    position: relative;
+    display: grid;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background-color: var(--ham2k-teal);
+    color: #fff;
+  }
+
+  .featured h2 {
+    font-family: var(--ham2k-font-title);
+    font-size: clamp(1.6rem, 1.25rem + 1.6vw, 2.25rem);
+    font-weight: 900;
+    line-height: 1.15;
+  }
+
+  .featured a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .featured a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .featured a:focus-visible {
+    outline: none;
+  }
+
+  .featured:has(a:focus-visible) {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 3px;
+  }
+
+  .featured p {
+    margin-block: 0.75rem 1.5rem;
+    font-size: var(--sl-text-lg);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 999px;
+    background-color: #fff;
+    color: #00384a;
+    font-weight: 600;
+  }
+
+  .featured:hover .button {
+    background-color: #d3edf5;
+  }
+
+  .featured img {
+    width: 100%;
+    height: auto;
+    /* The picture has its own window edge and shadow. */
+    border: 0;
+    border-radius: 0;
+  }
+
+  .others {
+    display: grid;
+    gap: 1.25rem 3rem;
+    padding: 0 1.5rem;
+    list-style: none;
+  }
+
+  .others h2 {
+    font-size: var(--sl-text-base);
+    font-weight: 500;
+  }
+
+  .others a {
+    color: var(--sl-color-text-accent);
+  }
+
+  .others a:hover {
+    color: var(--sl-color-white);
+  }
+
+  .others p {
+    margin-top: 0.25rem;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
+
+  @media (min-width: 50rem) {
+    .featured {
+      grid-template-columns: 2fr 3fr;
+      padding: 1.5rem 1.5rem 1.5rem 2.5rem;
+    }
+
+    .others {
+      grid-template-columns: 1fr 1fr;
+      padding: 0 2.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,158 @@
+---
+// The dropdown that switches manuals. It is at the top of the sidebar, and in
+// the bar under the header on narrow screens (`bar`), where it fills its row.
+import { Icon } from '@astrojs/starlight/components';
+import { localized } from '../manuals.mjs';
+
+interface Props {
+  bar?: boolean;
+}
+
+const { bar = false } = Astro.props;
+const { lang } = Astro.locals.starlightRoute;
+const { topics } = Astro.locals.starlightSidebarTopics;
+const current = topics.find((topic) => topic.isCurrent);
+const label = localized({ en: 'Choose a manual', es: 'Elige un manual' }, lang);
+---
+
+{
+  current && (
+    <details class:list={['manual-picker', { bar }]} data-dropdown>
+      <summary>
+        {current.icon && <Icon name={current.icon} class="manual-icon" />}
+        <span class="title">{current.label}</span>
+        <Icon name="down-caret" class="caret" size="1.25rem" />
+      </summary>
+      <nav aria-label={label}>
+        <ul>
+          {topics.map(({ icon, isCurrent, label: title, link }) => (
+            <li>
+              <a href={link} aria-current={isCurrent ? 'true' : undefined}>
+                {icon && <Icon name={icon} class="manual-icon" />}
+                <span class="title">{title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  )
+}
+
+<script>
+  import '../scripts/dropdowns';
+</script>
+
+<style>
+  .manual-picker {
+    position: relative;
+    z-index: 1;
+  }
+
+  summary,
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: 0.5rem;
+    color: var(--sl-color-white);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  summary {
+    border: 1px solid var(--sl-color-gray-5);
+    background-color: var(--sl-color-black);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover,
+  .manual-picker[open] summary {
+    border-color: var(--sl-color-text-accent);
+  }
+
+  .title {
+    flex: 1;
+  }
+
+  .manual-icon {
+    flex-shrink: 0;
+    color: var(--sl-color-text-accent);
+  }
+
+  .caret {
+    flex-shrink: 0;
+    transition: transform 0.15s;
+  }
+
+  .manual-picker[open] .caret {
+    transform: rotate(180deg);
+  }
+
+  nav {
+    position: absolute;
+    inset-inline: 0;
+    margin-top: 0.375rem;
+    padding: 0.375rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background-color: var(--sl-color-black);
+    box-shadow: var(--sl-shadow-md);
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a:hover {
+    background-color: var(--sl-color-gray-6);
+  }
+
+  a[aria-current] {
+    background-color: var(--sl-color-text-accent);
+    color: var(--sl-color-text-invert);
+  }
+
+  a[aria-current] .manual-icon {
+    color: inherit;
+  }
+
+  .bar summary {
+    height: 100%;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    font-size: var(--sl-text-sm);
+  }
+
+  .bar .title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bar nav {
+    margin-top: 0;
+    border-inline: 0;
+    border-radius: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .caret {
+      transition: none;
+    }
+  }
+</style>

@@ -1,9 +1,9 @@
 ---
 title: Cómo usar agentes de IA con las aplicaciones de Ham2K
-description: Conecta un agente de IA a tus aplicaciones de Ham2K y ponlo a trabajar.
+description: Conecta una aplicación de agente, como Claude, a Ham2K Power Logger y decide qué puede hacer.
 template: splash
 hero:
-  tagline: Conecta un agente de IA a tus aplicaciones de Ham2K y ponlo a trabajar.
+  tagline: Conecta una aplicación de agente, como Claude, a Ham2K Power Logger y decide qué puede hacer.
   actions:
     - text: Empezar a leer
       link: /es/ai-agents/getting-started/introduction/
@@ -12,5 +12,6 @@ hero:
 
 ## En este manual
 
-- **[Primeros pasos](/es/ai-agents/getting-started/introduction/)**: qué puede hacer un agente con una aplicación de Ham2K y qué hace falta antes de empezar.
-- **[Guías](/es/ai-agents/guides/connecting-an-agent/)**: ayuda paso a paso para configurarlo.
+- **[Primeros pasos](/es/ai-agents/getting-started/introduction/)**: qué puede y qué no puede hacer un agente con Ham2K Power Logger, y cómo conectar uno.
+- **[Guías](/es/ai-agents/guides/permissions/)**: cómo elegir lo que un agente puede hacer y cómo trabajar con uno mientras operas.
+- **[Referencia](/es/ai-agents/reference/tools/)**: todas las herramientas que Ham2K Power Logger ofrece a un agente y qué revisar cuando algo no funciona.
