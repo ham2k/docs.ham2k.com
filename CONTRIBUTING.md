@@ -37,6 +37,27 @@ Your text, in Markdown.
 The file's name becomes its address, so keep it short, lowercase and hyphenated,
 and avoid renaming a page once it is published.
 
+### What's new
+
+Each manual has a What's new page, `whats-new.md` in its folder. Add to it when you add a
+page, cover a new feature, or change something a reader may have learned from the old
+text. Leave out typos and small rewording.
+
+Put the newest date first. If the change came with a release of the app, name the release
+under the date, as in "January ’27 release". For the extension docs, name the API version, as in
+"Extension API 33". Leave the line out if the change is only to the manual.
+
+```md
+## January 15, 2027
+
+<p class="release">January ’27 release</p>
+
+- **[Maps](/logger/finding-stations/maps/)**: how to save a map for when you're offline.
+```
+
+If today's date is already there, add to its list. One date can have several releases:
+put each label above its own changes.
+
 ### Voice
 
 Write to the reader, and keep sentences active:

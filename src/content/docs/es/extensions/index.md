@@ -20,3 +20,5 @@ hero:
 - **[Referencia de hooks](/es/extensions/hooks/how-hooks-work/)**: una página por cada tipo de cosa que una extensión puede añadir, desde búsquedas y spots hasta paneles y control de radio.
 - **[Preparación y publicación](/es/extensions/shipping/guidelines/)**: qué esperan los operadores de una extensión, cómo empaquetarla y cómo publicarla en el catálogo.
 - **[Herramientas de desarrollo](/es/extensions/tools/agents/)**: un archivo para el agente de programación que trabaja contigo y las herramientas del repositorio de la aplicación.
+
+¿Ya conoces esta documentación? Mira [las novedades](/es/extensions/whats-new/).

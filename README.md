@@ -44,6 +44,7 @@ src/
     index.mdx              the library page
     logger/                one folder per manual, named by its id
       index.md             the manual's cover page
+      whats-new.md         its changes, by date and app release
       getting-started/     one folder per section
         introduction.md    a page
     es/                    a translation: the same tree, one language down
@@ -57,6 +58,7 @@ src/
                            the bar of dropdowns under the header on narrow screens
     MobileMenuFooter.astro the links and settings in the menu on phones
     SiteTitle.astro        the logo and title in the header bar
+  route-data.ts            keeps What's new out of the Previous and Next links
   styles/ham2k.css         Ham2K's colors, fonts and header bar
   assets/                  images shared between pages
 public/                    files served as they are (favicons)
@@ -71,8 +73,8 @@ with a notice, at the translated address.
 
 1. Add an entry to `src/manuals.mjs`: an `id`, an icon, a title and description,
    and its sections. The sidebar and the library page's card both come from it.
-2. Create `src/content/docs/<id>/index.md` as its cover (copy an existing one),
-   and a folder for each section with at least one page in it.
+2. Create `src/content/docs/<id>/index.md` as its cover and `whats-new.md` beside it
+   (copy existing ones), and a folder for each section with at least one page in it.
 
 To add a section to a manual, add it to that manual's `sections` and create the
 folder. Pages inside a section need no registration.

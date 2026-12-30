@@ -23,3 +23,5 @@ hero:
 - **[Your Data](/logger/data/importing/)**: importing, exporting and syncing your logs.
 - **[Settings and Customizing](/logger/customizing/settings/)**: preferences, layouts, extensions and working with other apps.
 - **[Help](/logger/help/tips-and-tricks/)**: tips, and where to ask.
+
+Been here before? See [what's new](/logger/whats-new/) in this guide.

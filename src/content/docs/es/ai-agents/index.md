@@ -15,3 +15,5 @@ hero:
 - **[Primeros pasos](/es/ai-agents/getting-started/introduction/)**: qué puede y qué no puede hacer un agente con Ham2K Power Logger, y cómo conectar uno.
 - **[Guías](/es/ai-agents/guides/permissions/)**: cómo elegir lo que un agente puede hacer y cómo trabajar con uno mientras operas.
 - **[Referencia](/es/ai-agents/reference/tools/)**: todas las herramientas que Ham2K Power Logger ofrece a un agente y qué revisar cuando algo no funciona.
+
+¿Ya conoces este manual? Mira [las novedades](/es/ai-agents/whats-new/).

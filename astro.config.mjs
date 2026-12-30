@@ -8,18 +8,21 @@ import starlightSidebarTopics from 'starlight-sidebar-topics';
 import { manuals } from './src/manuals.mjs';
 import { systemKeys, systemKeysScript } from './src/plugins/system-keys.mjs';
 
-// Each manual gets its own sidebar: one group per section, filled from the
-// pages in that section's folder.
+// Each manual gets its own sidebar: its What's new page, then one group per
+// section, filled from the pages in that section's folder.
 const topics = manuals.map((manual) => ({
   id: manual.id,
   label: manual.title,
   link: `/${manual.id}/`,
   icon: manual.icon,
-  items: manual.sections.map(({ id, title: { en, ...translations } }) => ({
-    label: en,
-    translations,
-    items: [{ autogenerate: { directory: `${manual.id}/${id}` } }],
-  })),
+  items: [
+    { slug: `${manual.id}/whats-new`, label: 'What’s new', translations: { es: 'Novedades' } },
+    ...manual.sections.map(({ id, title: { en, ...translations } }) => ({
+      label: en,
+      translations,
+      items: [{ autogenerate: { directory: `${manual.id}/${id}` } }],
+    })),
+  ],
 }));
 
 export default defineConfig({
@@ -57,6 +60,9 @@ export default defineConfig({
         MobileMenuFooter: './src/components/MobileMenuFooter.astro',
         SiteTitle: './src/components/SiteTitle.astro',
       },
+
+      // Keeps What's new out of the Previous and Next links.
+      routeMiddleware: './src/route-data.ts',
 
       // English lives at the root (/logger/…); other languages under their
       // code (/es/logger/…). A page with no translation shows the English one

@@ -20,3 +20,5 @@ hero:
 - **[Hook Reference](/extensions/hooks/how-hooks-work/)**: one page for each kind of thing an extension can add, from lookups and spots to panels and radio control.
 - **[Building and Shipping](/extensions/shipping/guidelines/)**: what operators expect of an extension, packaging it, and publishing it to the catalog.
 - **[Development Tools](/extensions/tools/agents/)**: a file for the coding agent working beside you, and the tools in the app's own repository.
+
+Been here before? See [what's new](/extensions/whats-new/) in these docs.
