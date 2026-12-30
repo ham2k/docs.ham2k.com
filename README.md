@@ -79,6 +79,21 @@ with a notice, at the translated address.
 To add a section to a manual, add it to that manual's `sections` and create the
 folder. Pages inside a section need no registration.
 
+## Updating the extension docs
+
+Most of the Extensions manual is written in the app's repository,
+[ham2k/halo](https://github.com/ham2k/halo), in `docs/extensions`. After a release,
+import it from a checkout of that repository, naming the release's tag:
+
+```sh
+node scripts/import-extension-docs.mjs ../halo next-v26.12.0+204
+```
+
+The script replaces every page but the introduction, What's new and the cover, which
+are written here. It stops when the app has a page that isn't in its list of sections,
+or when one of the wording changes it makes no longer applies. Then add what the new
+API versions bring to `src/content/docs/extensions/whats-new.md`.
+
 ## Adding a language
 
 1. Add it to `locales` in `astro.config.mjs`.

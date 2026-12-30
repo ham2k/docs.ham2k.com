@@ -12,6 +12,10 @@ request, which a maintainer reviews and merges.
 For anything bigger, fork the repository and run the site on your own machine;
 [README.md](README.md) says how.
 
+The extension docs are the exception: most of them are imported from the app's repository
+at each release, so a fix made here would be lost. Fix those pages in
+[ham2k/halo](https://github.com/ham2k/halo/tree/main/docs/extensions) instead.
+
 ## Writing a page
 
 A page is a `.md` file in a section's folder, for example
@@ -45,7 +49,7 @@ text. Leave out typos and small rewording.
 
 Put the newest date first. If the change came with a release of the app, name the release
 under the date, as in "January ’27 release". For the extension docs, name the API version, as in
-"Extension API 33". Leave the line out if the change is only to the manual.
+"Extension API 36". Leave the line out if the change is only to the manual.
 
 ```md
 ## January 15, 2027

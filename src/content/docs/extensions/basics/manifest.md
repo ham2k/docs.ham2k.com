@@ -2,7 +2,7 @@
 title: 'The manifest'
 description: 'Every manifest field; grants; relevance; settings placement; the packer''s rules'
 sidebar:
-  order: 5
+  order: 6
 ---
 
 `manifest.json` is everything knowable about an extension without running
@@ -192,9 +192,9 @@ packer can check it without running the bundle: a manifest listing
 
 | Field | |
 | --- | --- |
-| `domains` | The hosts `host.fetch` may call: exact names (`api.pota.app`), a wildcard (`*.example.com`), or `*`. |
+| `domains` | The hosts `host.fetch` may call: exact names (`api.pota.app`), a wildcard (`*.example.com`), or `*`. `"local"` (extension API 36) is every address on the operator's local network, and the consent screen says so. |
 | `webSockets` | The hosts `host.webSocket` may connect to. Same shapes, plus `"local"`. A host listed only under `domains` gets no socket: consenting to requests is not consenting to a standing connection. |
-| `protocols` | The network protocols `host.protocols` may use, each with `"listen"`, `"transmit"` or both: `{ "n1mm": ["listen", "transmit"], "wsjtx": ["listen"] }`. The app speaks `n1mm`, `wsjtx` and `pstrotator`. Extension API 31. |
+| `protocols` | The network protocols `host.protocols` may use, each with `"listen"`, `"transmit"` or both: `{ "n1mm": ["listen", "transmit"], "wsjtx": ["listen"] }`. The app speaks `n1mm`, `wsjtx` and `pstrotator` (extension API 31), and `hdxip` (extension API 35). |
 | `allowUserAgentOverride` | Lets your `host.fetch` headers set `User-Agent`. Otherwise the app stamps its own canonical one on every request and ignores yours. |
 | `requiresAnyDataFileUrl` | Lets your `dataFile` hooks download from any https address, not only your `domains`: for a file the operator points you at, a club's list on a host you cannot name in advance. Never the local network. Shown to the operator at install. Extension API 24; an app before it downloads from any address. |
 
@@ -212,18 +212,24 @@ The rules the host enforces:
   on a host you did not declare waits for the operator to tap it.
 - **A wildcard never reaches the local network**: loopback, the private
   ranges, link-local, IPv6 unique-local, `localhost` and `.local` names.
-  Gear in the shack is reachable only by naming its host under `domains`, or
-  while the app is in developer mode. Natively the host also resolves each
-  name and refuses one that answers with a local address.
+  Gear in the shack is reachable by naming its host under `domains`, by the
+  `"local"` entry when only the operator knows its address, or while the app
+  is in developer mode. Natively the host also resolves each name and
+  refuses one that answers with a local address, unless `"local"` is
+  declared. `"local"` admits no public host and does not open plain
+  `http://`.
 - **Sockets:** `wss://` to any listed host; plain `ws://` only to a
   local-network address, since gear in the shack rarely has a certificate
   and anything past the router has no such excuse. `"local"` admits every
   local-network address over either scheme, for gear whose address only the
-  operator knows, so you need not declare `*`. A name counts by its
-  spelling, not by what it resolves to. `webSockets` needs `api` 2 or later,
-  and the packer enforces it.
+  operator knows; a wildcard reaches none of them, as for `domains`. For
+  `ws://` and `"local"` a name counts by its spelling, not by what it
+  resolves to. `webSockets` needs `api` 2 or later, and the packer enforces
+  it.
 - **Protocols** reach only the local network, and only in the directions
-  listed. `protocols` needs `api` 31 or later, and the packer enforces it.
+  listed. `protocols` needs `api` 31 or later, `hdxip` 35 or later, and the
+  packer enforces both. The one exception is an `hdxip` transmit to a `url`
+  off the local network: an https one on a host your `domains` lists.
 - An undeclared host is refused **at the call**, not at build time.
 
 The install screen names every entry, so declare the hosts you use and no
@@ -237,15 +243,17 @@ refused at the call where it is missing. Declare the least you need.
 | Field | Allows | Implies | API |
 | --- | --- | --- | --- |
 | `requiresLocation` | `host.getLocation()`, the device's own position | | |
-| `requiresRadioRead` | `host.listRadios()`, `host.readRadio()`, a scene's `spectrum` control and `radio` values, a panel's `radio` trigger; `host.listEquipment()` and the `equipment` trigger, and a scene's `rotatorMap` control (API 23) | | |
-| `requiresRadioWrite` | `host.setRadio()`, `host.setRadioConnection()`, `host.setRadioSpectrum()`, and transmitting: `host.sendRadioCw()`, `host.playRadioVoice()`, `host.setRadioPtt()`, `host.stopRadioTransmit()`; `host.suggestQso()` (API 12); a `command` hook's `setPower` and `swapRadios` actions; `host.setAntenna()`, `host.setRotator()`, `host.stopRotator()`, `host.setEquipmentConnection()` and a rotator map turning the rotator (API 23) | read | 7 |
+| `requiresRadioRead` | `host.listRadios()`, `host.readRadio()`, a scene's `spectrum` control and `radio` values, a panel's `radio` trigger; `host.listEquipment()` and the `equipment` trigger, and a scene's `rotatorMap` control (API 23), `host.modems.open()` (API 35) | | |
+| `requiresRadioWrite` | `host.setRadio()`, `host.setRadioConnection()`, `host.setRadioSpectrum()`, `host.showRadioSettings()` (API 36), and transmitting: `host.sendRadioCw()`, `host.playRadioVoice()`, `host.setRadioPtt()`, `host.stopRadioTransmit()`; `host.suggestQso()` (API 12); a `command` hook's `setVfo`, `setPower`, `swapRadios` and `setAntenna` actions; `host.setAntenna()`, `host.setRotator()`, `host.stopRotator()`, `host.setEquipmentConnection()` and a rotator map turning the rotator (API 23) | read | 7 |
 | `requiresRadioRaw` | `host.sendRadioRaw()`: any command in the radio's own protocol, unchecked; the install screen says so in those words | write | 11 |
 | `requiresClusterRead` | `host.clusterStatus()`, `host.clusterLines()`, `host.clusterSubscribe()` and the `cluster` hook's `onLines` | | 10 |
-| `requiresClusterSpot` | `host.clusterPostSpot()`: spots in the operator's name | cluster read | 10 |
+| `requiresClusterSpot` | `host.clusterPostSpot()`: spots in the operator's name; a `command` hook's `sendSpots` and `autoRespot` actions, which post to the operator's other spot sources too | cluster read | 10 |
 | `requiresClusterCommand` | `host.clusterSend()`: any command in the operator's name | cluster spot | 10 |
-| `requiresSettingsWrite` | A `command` hook's `updateSetting`, `updateSettings`, `toggleExperiment`, `setEnterSends`, `setOpStyle`, `setKeyerSpeed` and `showKeyer` actions; `host.updateSetting()` (API 23): any setting Settings shows, unasked | | |
-| `requiresDraftWrite` | `host.updateDraft()`: any field of the QSO the operator is composing, the call included; `freq`, `band` and `mode` also need `requiresRadioWrite`. `host.draftSuggestions` (API 25): contacts offered for the operator to pick | | 22 |
+| `requiresSettingsWrite` | A `command` hook's `updateSetting`, `updateSettings`, `toggleExperiment`, `setEnterSends`, `setOpStyle`, `setKeyerSpeed`, `showKeyer` and `setAudioMuted` actions; `host.updateSetting()` (API 23): any setting Settings shows, unasked | | |
+| `requiresDraftWrite` | `host.updateDraft()`: any field of the QSO the operator is composing, the call included; `freq`, `band` and `mode` also need `requiresRadioWrite`. `host.draftSuggestions` (API 25): contacts offered for the operator to pick; a `command` hook's `updateQso` and `setTime` actions | | 22 |
+| `requiresLogWrite` | `host.logQso()`: a contact logged in the operation in front, on the extension's own, with no operator at the Log button; a `command` hook's `addQso` (except a `note` or `todo` event row), `updateOperation` and `markSegment` actions | | 35 |
 | `requiresLayoutControl` | `host.layouts`: switching the layout a view draws, bringing a panel to the front; reading layouts and writing the extension's own | | 23 |
+| `requiresThemeControl` | `host.themes`: colors laid over the operator's theme in a view, a layout or a pane, while the extension runs; a `themeOverride` kept in a layout `host.layouts.apply` writes | | 34 |
 | `requiresCapture` | `host.captures`: a [listener integration](/extensions/hooks/integrations/#listeners) handing the contacts another program logs to the captured QSOs, and saying whether it hears the program | | 32 |
 
 A capability belongs to the bundle that declared it and to the
@@ -349,8 +357,8 @@ a key that is not `<callsign>-<name>`, uses `ham2k-`, or is not lowercase
 letters, digits and hyphens; a missing `api`, one that is not an integer, or
 one newer than the packer knows; `webSockets` under `api` 2, a `chasing`
 hook under 9, a cluster grant or a `cluster` hook under 10,
-`requiresRadioRaw` under 11; `protocols` under 31, or naming a protocol or
-a direction the app does not have; a missing `category`;
+`requiresRadioRaw` under 11; `protocols` under 31, `hdxip` under 35, or
+naming a protocol or a direction the app does not have; a missing `category`;
 `sharedDependencies` naming a package the app does not carry or giving no
 range; an `about`, or a translation's, that is not a string, is blank or is
 over 10,000 characters; `experiments`, `enabledByDefault` or `geo`; `adifFields` with neither
@@ -363,6 +371,17 @@ catalog served under that prefix); that `api` is one this build speaks; that
 every `sharedDependencies` range is satisfied by what this build carries;
 that `relevance` passes the same rules again; and that no entry name in the
 zip escapes its directory. Each has its own message.
+
+It also checks again what decides whether it can run the bundle and what the
+bundle may do, for the bundle no packer wrote: that `api` is there and an
+integer; that no grant, hook category, `webSockets` or protocol is declared
+under an `api` older than the level that added it; that `version` is there;
+that each field it reads has the type these pages give it; that the file
+is under 16 MB; and that `index.js` does not start with an `import`, which
+is a hand-written file nobody exported
+([An extension without a build](/extensions/basics/plain-scripts/)). A hook category is held to its level when the bundle
+registers it too, listed in `hooks` or not: under an older `api` the hook is
+not registered, and the log says which.
 
 **The catalog** re-validates everything the packer does, and holds for
 review the settings placements above.

@@ -1,33 +1,39 @@
 // Imports the extension authors' documentation into the Extensions manual.
 //
-//   node scripts/import-extension-docs.mjs <catalog.ham2k.net checkout>
+//   node scripts/import-extension-docs.mjs <halo checkout> <tag or commit>
 //
-// The pages are written in the Ham2K Logger repository and published, at a
-// pinned commit, on catalog.ham2k.net. This reads the catalog's published copy
-// (`src/docs/*.md`, already link-rewritten for that site) and writes each page
-// into `src/content/docs/extensions/<section>/`, with Starlight frontmatter in
-// place of its `#` title and its links pointed at this site.
+// The pages are written in the app's repository (github.com/ham2k/halo), under
+// `docs/extensions/`. This reads them as they were at a release, from git, and
+// writes each one into `src/content/docs/extensions/<section>/` with Starlight
+// frontmatter in place of its `#` title and its links pointed at this site.
 //
-// It replaces every page it lists and removes nothing else, so a page written
-// by hand beside them survives. Run `npm run build` afterwards: the link
-// checker reports any anchor that no longer names a heading.
+// It replaces every page it lists and removes nothing else: the introduction
+// and What's new are written here, by hand. Run `npm run build` afterwards: the
+// link checker reports any anchor that no longer names a heading.
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join, posix } from 'node:path';
 
 const OUT = 'src/content/docs/extensions';
-const CATALOG = 'https://catalog.ham2k.net';
+const SOURCE = 'docs/extensions';
 
-// Section and order follow the catalog's own navigation. `from` is the
-// catalog's file, `page` our file name where it differs.
+// Files outside `docs/extensions/` are linked on `main`, not at the release:
+// the public repository's history is rewritten when it is published, so a
+// commit can stop resolving while `main` always does.
+const REPO = 'https://github.com/ham2k/halo';
+
+// Our sections and order. `from` is the source file, `page` our file name where
+// it differs. Order 1 of the basics is `intro`, which is written here.
 const SECTIONS = {
   basics: [
-    { from: 'intro', title: 'Build your own extension', description: 'What an extension is, what you could build, and the path from an empty folder to the catalog.' },
-    { from: 'overview', title: 'Overview', description: 'What an extension can do, the smallest one, how the pieces fit, and an index of every page.' },
+    { from: 'README', page: 'overview', title: 'Overview', description: 'What an extension can do, the smallest one, how the pieces fit, and an index of every page.' },
     { from: 'getting-started', title: 'Getting started' },
+    { from: 'plain-scripts', title: 'An extension without a build' },
     { from: 'concepts', title: 'How extensions run' },
     { from: 'manifest', title: 'The manifest' },
     { from: 'host', title: 'The host API' },
+    { from: 'trust', title: 'Trust and isolation' },
     { from: 'localization', title: 'Text and locale' },
   ],
   hooks: [
@@ -47,6 +53,7 @@ const SECTIONS = {
     { from: 'settings', title: 'Settings panels' },
     { from: 'forms', title: 'Forms' },
     { from: 'templates', title: 'Templates' },
+    { from: 'themes', title: 'Themes' },
   ],
   shipping: [
     { from: 'guidelines', title: 'Guidelines' },
@@ -59,25 +66,66 @@ const SECTIONS = {
   ],
 };
 
-const catalogDir = process.argv[2];
-if (!catalogDir) {
-  console.error('usage: node scripts/import-extension-docs.mjs <catalog.ham2k.net checkout>');
+// Wording this site changes, by source file. Each one must still be found: a
+// miss means the source was reworded, and the change needs another look.
+const REWORDED = {
+  README: [
+    [
+      /The copy on \[catalog\.ham2k\.net\]\(https:\/\/catalog\.ham2k\.net\/docs\) describes\nthe latest\./,
+      'The pages on this site describe the version named in\n[What’s new](/extensions/whats-new/).',
+    ],
+  ],
+  activities: [[/A KI2D 79 ENY/g, 'A KI2D 20 ENY']],
+  commands: [[/⌘K palette/g, 'command palette']],
+  // GitHub counts the page's own title among its headings; here it isn't one.
+  hooks: [[/themes\.md#themes-1/g, 'themes.md#themes']],
+  scoring: [[/\(⌘↑ and ⌘↓\)/g, '(<kbd>Cmd/Ctrl-↑</kbd> and <kbd>Cmd/Ctrl-↓</kbd>)']],
+};
+
+const [checkout, ref] = process.argv.slice(2);
+if (!checkout || !ref) {
+  console.error('usage: node scripts/import-extension-docs.mjs <halo checkout> <tag or commit>');
   process.exit(1);
 }
 
+const git = (...args) => execFileSync('git', ['-C', checkout, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
+
 const pages = Object.entries(SECTIONS).flatMap(([section, list]) =>
-  list.map((entry, index) => ({ ...entry, section, page: entry.page ?? entry.from, order: index + 1 })),
+  list.map((entry, index) => ({
+    ...entry,
+    section,
+    page: entry.page ?? entry.from,
+    order: index + (section === 'basics' ? 2 : 1),
+  })),
 );
-const urlOf = Object.fromEntries(pages.map((p) => [p.from, `/extensions/${p.section}/${p.page}/`]));
+const urlOf = Object.fromEntries(pages.map((p) => [`${p.from}.md`, `/extensions/${p.section}/${p.page}/`]));
+
+const listed = git('ls-tree', '--name-only', ref, `${SOURCE}/`)
+  .split('\n')
+  .filter((path) => path.endsWith('.md'))
+  .map((path) => posix.basename(path));
+const missing = listed.filter((file) => !urlOf[file]);
+if (missing.length) {
+  console.error(`pages with no place in SECTIONS: ${missing.join(', ')}`);
+  process.exit(1);
+}
 
 const sources = Object.fromEntries(
-  await Promise.all(pages.map(async (p) => [p.from, await readFile(join(catalogDir, 'src/docs', `${p.from}.md`), 'utf8')])),
+  pages.map(({ from }) => {
+    let text = git('show', `${ref}:${SOURCE}/${from}.md`);
+    for (const [pattern, replacement] of REWORDED[from] ?? []) {
+      const reworded = text.replace(pattern, replacement);
+      if (reworded === text) throw new Error(`${from}.md no longer says ${pattern}`);
+      text = reworded;
+    }
+    return [from, text];
+  }),
 );
 
 // The overview's "Every page" table is one line per page saying what it
 // covers: the description of every page that does not carry its own above.
 const covers = {};
-for (const row of sources.overview.matchAll(/^\| \[[^\]]+\]\(\/docs\/([a-z-]+)\) \| (.+?) \|$/gm)) {
+for (const row of sources.README.matchAll(/^\| \[[^\]]+\]\(([a-z-]+)\.md\) \| (.+?) \|$/gm)) {
   covers[row[1]] ??= row[2];
 }
 
@@ -100,29 +148,24 @@ function outsideFences(markdown, fn) {
 // quoted form is left alone: it is the value the app reports (`ctx.appName`).
 const fullName = (text) => text.replace(/(?<!")Ham2K Logger\b/g, 'Ham2K Power Logger');
 
-const unknown = new Set();
-function rewriteLinks(line) {
-  return line.replace(/\]\((\/[^)\s]*)\)/g, (whole, target) => {
-    const [path, fragment] = target.split('#');
-    const doc = /^\/docs(?:\/([a-z-]+))?$/.exec(path);
-    if (!doc) return `](${CATALOG}${target})`; // another page of the catalog site
-    const url = urlOf[doc[1] ?? 'intro'];
-    if (!url) {
-      unknown.add(target);
-      return whole;
-    }
-    return `](${url}${fragment ? `#${fragment}` : ''})`;
-  });
+/** Where a relative link in the source leads on this site, or on GitHub. */
+function resolve(target) {
+  const [path, fragment] = target.split('#');
+  const anchor = fragment ? `#${fragment}` : '';
+  if (!path) return target;
+  const url = urlOf[path.replace(/^\.\//, '')];
+  if (url) return url + anchor;
+  const file = posix.join(SOURCE, path);
+  // `git cat-file` fails, and stops the import, when there is no such file.
+  const kind = git('cat-file', '-t', `${ref}:${file}`).trim();
+  return `${REPO}/${kind}/main/${file}${anchor}`;
 }
+
+// Absolute links, and ones already pointed at this site, stay as they are.
+const rewriteLinks = (line) =>
+  line.replace(/\]\((?!https?:|mailto:|data:|\/)([^)\s]+)\)/g, (_, target) => `](${resolve(target)})`);
 
 const yaml = (text) => `'${text.replace(/'/g, "''")}'`;
-
-let ref = 'unknown';
-try {
-  ref = JSON.parse(await readFile(join(catalogDir, 'docs.lock.json'), 'utf8')).ref;
-} catch {
-  // A catalog checkout without a lock still imports; it just cannot say from where.
-}
 
 for (const p of pages) {
   const description = p.description ?? covers[p.from];
@@ -143,8 +186,4 @@ for (const p of pages) {
   await writeFile(join(OUT, p.section, `${p.page}.md`), text);
 }
 
-if (unknown.size) {
-  console.error(`links to pages this import does not know: ${[...unknown].join(', ')}`);
-  process.exit(1);
-}
-console.log(`imported ${pages.length} pages from the catalog's copy of ham2k/halo@${ref}`);
+console.log(`imported ${pages.length} pages from ${ref}`);

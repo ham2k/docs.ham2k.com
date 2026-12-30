@@ -20,9 +20,11 @@ interface PanelHook {
   getPanels(args: {}, ctx): Promise<PanelDescriptor[]>
   render(args: PanelRenderArgs, ctx): Promise<PanelContent>
   onEvent?(args: PanelRenderArgs & { event: PanelSceneEvent }, ctx): Promise<PanelSceneEventResult>
+  onPlacement?(args: PanelPlacementArgs, ctx): Promise<void>
 }
-// PanelDescriptor:  { key, title, description?, icon?, preview?, on?, form?, multiple?, expandable?, config?, initialConfig?, file? }
-// PanelRenderArgs:  { panelKey, operation, qso?, qsoCount, config, reason, environment?, clock?, instanceId? }
+// PanelDescriptor:  { key, title, description?, icon?, preview?, on?, form?, multiple?, expandable?, config?, initialConfig?, file?, integration? }
+// PanelRenderArgs:  { panelKey, operation, qso?, qsoCount, config, reason, environment?, clock?, instanceId?, integrationOn? }
+// PanelPlacementArgs: { panelKey, instanceId, placed, visible, fullSize, config }
 // PanelContent:     { kind: 'markdown' | 'svg' | 'html', content, title?, triggers?, form?, menu? }
 //                 | { kind: 'scene', scene, title?, triggers?, form?, menu? }
 ```
@@ -45,6 +47,24 @@ panel may be placed several times) arrive on scene-capable hosts
 **`onEvent`** answers a scene's controls ([Panel scenes](/extensions/hooks/scenes/#events-and-results)),
 and the pane's menu: an entry's event, or a file imported there (below).
 
+A panel can also be opened over the view in front, outside any layout,
+with [`host.showPanel`](/extensions/basics/host/#hostshowpanel-panel-title-) (API 35): a
+detail, a wizard, a picker the operator closes when done.
+
+**`onPlacement`** (extension API 35) says where a placement stands, each
+time that changes: `placed` while a view's layout holds it, looked at or
+not; `visible` while it is on screen, not behind another tab or under a
+view opened over its own; `fullSize` while it is shown full size. One
+placement can show in several views at once, so it is placed while any of
+them holds it, and visible or full size while any shows it so. `placed:
+false` comes once no view holds it: it was taken out of the layout, or its
+view closed. A pane carried to another layout (the window crossing between
+the wide and narrow ones, a named layout chosen) stays placed. Its `config`
+is the placement's own, as `render` has it. Work that should run for as
+long as the pane is there, rendered or not, starts and stops here: a pane on
+a tab nobody has selected is placed and never rendered. The same standing
+may come again after the app's extensions restart.
+
 ### Content
 
 **A panel returns content, not widgets.** There is no way to reach the app's
@@ -65,6 +85,12 @@ UI toolkit, by design.
   to everywhere. HTML panels do not render where there is no web view
   (Linux, and Windows without the WebView2 runtime), nor on the web build,
   where the sandbox cannot keep the no-navigation rule; the pane says so.
+  The theme's colors reach the document as CSS custom properties (API 34):
+  every name of the render environment's
+  [`colors`](/extensions/hooks/scenes/#the-render-environment) as `--h2k-<name>`, its dots as
+  dashes, so `var(--h2k-surface)`, `var(--h2k-band-20m)`. The app loads the
+  document again when they change; give each `var()` a fallback for an
+  older app.
 - **`scene`** is artwork, text and controls the app draws and keeps live,
   calling you only when the operator acts. [Panel scenes](/extensions/hooks/scenes/).
 
@@ -97,12 +123,15 @@ only images that fetch nothing:
 ```
 
 PNG, JPEG, GIF, WebP and SVG draw, up to 4 MB each, sized by a `#WxH`
-fragment when there is one. Anything else, an
+fragment when there is one. A picture may have at most **16,777,216 pixels**
+(4,096 × 4,096), and an SVG is held to the elements, the nesting and the
+self-contained artwork a panel's own is; over any of these it shows its alt
+text and the console says why. Anything else, an
 `https://` image above all, shows its alt text and is never requested: an
 image tag would otherwise be a request made just by the operator looking,
-outside the `domains` you declared. Extensions the app has built in, and
-bundles served by `h2kext-dev`, have no `assets/` at runtime, so only their
-`data:` images draw.
+outside the `domains` you declared. Extensions the app has built in, bundles
+served by `h2kext-dev` and extensions running from a linked folder have no
+`assets/` at runtime, so only their `data:` images draw.
 
 One-line markdown, a command's reply among it, draws no images at all:
 each shows its alt text.
@@ -117,11 +146,12 @@ costs a bridge call each time it fires.
 | --- | --- |
 | `operation` | when the operation's data or its `operatorCall` changes; never for the `startAtMillisMin`/`startAtMillisMax` a contact moves, which `qsoLogged` covers |
 | `qsoLogged` | on every change to the log: a contact logged, edited or deleted, or one a sync brought in; and when the operation's `startAtMillisMin`/`startAtMillisMax` move |
-| `spots` | whenever `ctx.getSpots()`'s answer may have moved: a refresh, new verdicts, the operator's filters or bands, the radio's band or mode; and whenever `ctx.getBandAnnotations()`'s may have |
+| `spots` | whenever `ctx.getSpots()`'s answer may have moved: a refresh, new verdicts, the operator's filters or bands, the radio's band or mode; and whenever `ctx.getBandAnnotations()`'s may have. A burst of changes, a busy cluster, fires once as it starts and once a second after, never once per spot. In an operation, and in the Chasing view while it is on screen, where coming back to it fires it once |
 | `lookup` | when the panel is shown a callsign that **has** a lookup answer, including opening a QSO whose record already carries one; never when a lookup starts, fails or times out |
 | `qso` | as the draft contact changes, debounced to one wake per pause in typing |
-| `radio` | when any radio's dial moves: frequency, mode, passband, transmit state, PTT or connection, or a logging set's `opStyle` (API 19); never for a meter. Extension API 13; needs `requiresRadioRead` |
+| `radio` | when any radio's dial moves: frequency, mode, passband, transmit state, PTT or connection, a logging set's `opStyle` (API 19), or its RIT and XIT (API 36); never for a meter. Extension API 13; needs `requiresRadioRead` |
 | `equipment` | in an operation, when an antenna switch routes a port to another antenna or its antennas or a port's `auto` or `band` change, a switch or rotator connects or drops, or a rotator is told to turn, arrives or stops; never for each heading a turning rotator reports ([Radio control](/extensions/hooks/radio/#antenna-switches-and-rotators)). From extension API 32 also when an amplifier goes to operate or standby, changes band, antenna, input or level, warns, trips, connects, drops or stops answering ([Amplifiers](/extensions/hooks/radio/#amplifiers)). Extension API 23; needs `requiresRadioRead` |
+| `checklist` | in an operation, and in the Chasing view while it is on screen, when the app's checklist of any chasing program changes: a contact taken in a moment after it is logged, edited or synced, or a claim upgraded. A panel reading [`ctx.getChecklist`](/extensions/basics/host/#the-hook-context) declares it beside `qsoLogged`, which fires before the checklist has the contact. Extension API 35 |
 | `tick:<seconds>` | on wall-clock boundaries, one second at the fastest; a smaller value is not a trigger and is dropped |
 
 - The app keeps **at least 750 ms of idle** between one render finishing
@@ -134,7 +164,7 @@ costs a bridge call each time it fires.
   hidden.** A trigger that arrives meanwhile is remembered, and the panel
   renders once when it comes back. A panel on a tab nobody has selected is
   not rendered until that tab is, so one-time setup belongs in your hook's
-  own initialization, not in a render.
+  own initialization, or in `onPlacement`, not in a render.
 - A trigger name outside the list is dropped when the panel is read, with a
   line in the console.
 - **`qso` is the expensive one.** `args.qso` is the whole draft, every
@@ -179,8 +209,10 @@ against this operation.
   descriptor title.
 - **`expandable`** (API 27), `false`, keeps the pane from showing full size.
   The operator double-taps a pane's title to see it over most of the window,
-  and back. Leave it on unless your content gains nothing from the room,
-  such as a single line of status that would sit alone in a large card.
+  and back; [`host.showFullSize`](/extensions/basics/host/#hostshowfullsizeinstanceid-show)
+  (API 35) does the same for your own placement. Leave it on unless your
+  content gains nothing from the room, such as a single line of status that
+  would sit alone in a large card.
 - **`preview`** is a still image for the list of panels: an SVG document or
   a `data:` URI, never a URL, since the list renders offline.
 - **`config`** (API 23) names keys a placement keeps beyond its `form`'s
@@ -199,7 +231,19 @@ against this operation.
   file the operator picks, up to 1 MB, and sends its text to `onEvent` as
   `{ controlId: "file", action: "file", text }`. Nothing is kept until the
   answer's `config` keeps it, so a file that is not yours is refused there,
-  in your words.
+  in your words. In [kiosk mode](/extensions/hooks/commands/#in-kiosk-mode) neither is
+  offered.
+- **`integration`** (API 36) names the `key` of an [integration](/extensions/hooks/integrations/)
+  your extension registers under the same hook key, for a panel that is that
+  integration's face: a scoreboard beside the poster that feeds it. In an
+  operation, the pane's settings then end with the integration's own
+  section, its switch for this operation followed by its `form`, and each
+  render carries `integrationOn`, whether it is on. Switching it renders the
+  panel again with `reason: "integration"`, and so does the app reading your
+  integrations after a first render that went without it. Outside an
+  operation, and in Chasing, neither appears; in [kiosk mode](/extensions/hooks/commands/#in-kiosk-mode)
+  the section is left out and `integrationOn` still sent. A key that names no integration of yours, or
+  a listener, which is the whole app's, is ignored.
 
 ### The render result's other fields
 

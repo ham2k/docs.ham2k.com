@@ -123,8 +123,14 @@ draft contact, with `their.guess` from the lookup, supplied again when a
 lookup resolves, so a label or a suggested value can follow who is being
 worked.
 
+Other extensions read your logging controls too: from extension API 35,
+[`ctx.getExchangeFields`](/extensions/basics/host/#the-hook-context) hands a decoder the exchange the row
+would draw for a call it copied. So a `qso` may be one nobody is typing,
+holding a call and little else; answer it as you answer the row.
+
 Each logging set asks with the operating style it works in, `qso.opStyle`,
-`run` or `normal` (search and pounce), while the operator tracks styles, and
+`run` or `normal` (search and pounce), while the operator tracks styles, or
+`split` while it works split (extension API 34), and
 asks again when the style changes, before any call is typed: `qso` is then
 the style alone (extension API 31). Fields can follow it by their `order`.
 With no `opStyle`, lay them out as for a run.
@@ -330,7 +336,10 @@ award and the map read ([guidelines](/extensions/shipping/guidelines/#contests))
 
 Return a **patch**, not a mutated QSO: it merges shallowly except `our` and
 `their`, which merge one level deep, so `{ their: { exchange: "ZN5" } }` sets
-that field and leaves the callsign alone. `refs` in a patch merge field-wise
+that field and leaves the callsign alone, and `{ their: { exchange: "" } }`
+clears that one field. Any other top-level key sets its field, but a blank
+value (`null`, `""`, `[]`, `{}`) leaves it as it was: at the top level a patch
+can fill or replace a field, never empty one. `refs` in a patch merge field-wise
 into the QSO's ref of each type **you own**, appended when the QSO has none
 yet. A type is yours when you alone register a bare `ref:<type>` for it and
 your manifest declares that hook; it is matched by the ref **type**, which
@@ -348,7 +357,8 @@ second and later contacts of a call list.
 `operation` is the operation as it stood at the contact's own time, on a log
 whose refs change partway through. From extension API 19 it carries the
 operation's `uuid`, to read the rest of the log with `ctx.getQsos`. A new
-contact arrives with its `opStyle`, `run` or `normal`, already set.
+contact arrives with its `opStyle`, `run` or `normal`, already set, or from
+extension API 34 `split`, for a contact worked split.
 
 ## `ref:<type>`
 
@@ -368,7 +378,7 @@ interface RefHandlerHook {
   linkForRef?(args: { ref: Ref }, ctx): Promise<RefLink | null>                      // { url, label? }
   geojsonUrlForRef?(args: { ref: Ref }, ctx): Promise<RefGeojson | null>             // { url, maxAgeInDays?, missMaxAgeInDays?, sourceName? }
 }
-// Ref: { type, ref?, name?, label?, shortLabel?, grid?, lat?, lon?, location?, program?, state?,
+// Ref: { type, ref?, name?, label?, shortLabel?, grid?, lat?, lon?, location?, program?, state?, locationChoices?,
 //        activationRadiusInMeters?, activationRadiusInFeet?, largeArea?, assistance?, selfSpotting?, … }
 // TitleSuggestion: { title?, for?, at?, subtitle?, priority? }
 ```
@@ -430,7 +440,15 @@ than where an activator stands (a park across several states) carries
 **`largeArea: true`**, and never places an operation that has no location
 of its own; the maps draw it and the nearby search finds it as before. A
 reference inside exactly one state names it in `state`, and places the
-station there for lookups.
+station there for lookups. One across several lists them in
+**`locationChoices`** (extension API 34), in the same codes, when the program
+wants an activator to say which they are in. The Operation Setup sheet
+marks the row until they pick one, and stores the pick in `state` and as
+the operation's state. A reference whose operation already names one of its
+choices takes it without asking, and follows the operation's state when it
+changes; codes match whatever their case. Set `locationChoices` from
+`suggest` and `decorateRef` alike, and keep a `state` still among them when
+decorating again, or the operator's answer is lost.
 
 ### What a reference forbids
 

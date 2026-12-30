@@ -2,7 +2,7 @@
 title: 'The host API'
 description: 'Every host.* call, the hook context, the in-runtime hooks.* calls, the budgets'
 sidebar:
-  order: 6
+  order: 7
 ---
 
 ```ts
@@ -42,7 +42,8 @@ build yourself.
 - **A wildcard entry never reaches the local network**: loopback, the
   private ranges, link-local, IPv6 unique-local, an IPv4 address written as
   IPv6, the unspecified addresses, and `localhost` or `.local` names. Name
-  the host, or run the app in developer mode.
+  the host, declare `"local"` under `domains` (extension API 36) for gear
+  whose address only the operator knows, or run the app in developer mode.
 - **At most 8 in flight per bundle.** A ninth is refused rather than queued,
   so a `Promise.all` over a long list fails past the eighth; run them in
   batches.
@@ -56,6 +57,10 @@ build yourself.
   this one stops it.
 - **16 MiB each way.** A larger body is refused before anything is sent, a
   string by its UTF-8 bytes; an answer past it is refused as it arrives.
+- **A body buys time to send it** (extension API 35). The answer's headers
+  come only after the whole body is up, so their wait grows by a second for
+  every 16 KiB you send: a 512 KiB upload waits 47 seconds rather than 15.
+  Your `timeout` still shortens it.
 - **Up to five redirects are followed**, each hop held to the rules above.
   A 307 or 308 sends the body again; a 303, or a 301 or 302 after anything
   but a GET, goes on as a GET without it, and credentials never go to
@@ -87,7 +92,8 @@ ws.onclose = (e) => host.setTimeout(connect, nextBackoff())
   host; plain `ws://` only to a local-network address, by the same
   definition the fetch rule uses, judged by the name's spelling and not by
   what it resolves to; `"local"` admits every local-network address over
-  either scheme.
+  either scheme. A wildcard reaches none except in developer mode, and
+  natively is refused a name that resolves to one too.
 - **At most 4 sockets per extension, 1 MiB per frame** either way. An
   oversized `send` throws; an oversized inbound frame closes the socket with
   1009.
@@ -124,6 +130,7 @@ n1mm.onerror = (e) => host.log(`N1MM: ${e.message}`)
 | `n1mm` | N1MM Logger+ | its messages, and only its: `contactinfo`, `contactreplace`, `contactdelete`, `lookupinfo`, `RadioInfo`, `spot`, `AppInfo`, `dynamicresults`, and the `radio_setfrequency` and `Spectrum` it takes | all but `dynamicresults` | a contact message as `{ type, fields, qso? }`, its fields as N1MM sent them and the contact as a QSO; every other as `{ type, …fields }`, by N1MM's names with the first letter lowercased: numbers, true or false, times in milliseconds, frequencies in kHz |
 | `wsjtx` | WSJT-X | every message | the commands it takes: `reply`, `haltTx`, `freeText`, `highlightCallsign`, `configure`, … | `{ type, id, …fields }`: `heartbeat`, `status`, `decode`, `qsoLogged` with its `qso`, …, the program's `id`, and the message's fields as WSJT-X names them |
 | `pstrotator` | PstRotator's UDP Control | commands and answers | the same | `{ type: "command", azimuth?, elevation?, stop?, query? }`, `{ type: "position", azimuth? or elevation? }`, in whole degrees |
+| `hdxip` | HDXIP: EpicLog, GridTracker and other logging programs (extension API 35) | batches of contacts, over UDP and TCP on the same port | contacts as ADIF, and a query for a program's contacts | `{ type: "records", transport, program: { id, version }, adifVersion, records }`, each record `{ fields, qso? }`: its ADIF fields by their upper-case names, as text, and the contact the app reads from them |
 
 - **The manifest's `protocols` is the grant**: each protocol with
   `"listen"`, `"transmit"` or both. The install screen names the program and
@@ -142,6 +149,18 @@ n1mm.onerror = (e) => host.log(`N1MM: ${e.message}`)
   `onerror` alone.
 - **A runtime restart closes your listeners without an `onclose`.** Listen
   again from `onActivation`.
+- **HDXIP is an exchange, not a datagram.** `hdxip` listens on the port
+  over UDP and TCP at once, and the app holds the whole exchange: it
+  acknowledges each record, waits for the ones missing, and hands you one
+  message per batch once the batch is complete, or once its sender has
+  been quiet for 15 seconds, with what arrived. A program asking for
+  contacts is not answered. `group` does nothing for it.
+- **`advertise: { name, call? }`** announces an `hdxip` port over mDNS,
+  as `_hdxip._udp` and `_hdxip._tcp`, for as long as the listener is open:
+  under `name` (`NR0Q-Ham2K`), with the operator's `call`, and the app's
+  own program name and version. Another program on the network may already
+  hold `name`; the platform then renames yours. An advertisement that fails
+  gives `onerror`, and the listener goes on listening. Extension API 35.
 - **The web build has no UDP**: every listen ends in `onerror` and
   `onclose`.
 
@@ -177,8 +196,57 @@ await host.protocols.transmit("n1mm", { type: "contactinfo", qso, fields: { cont
   `position` answers for one axis. The ports are yours to set, to match
   PstRotator's: it listens on one, and answers the address that asked on
   the next.
-- **At most 600 datagrams a minute per bundle.** The web build rejects
-  every transmit.
+- **HDXIP** sends `{ type: "records", adif }`, one entry of ADIF text per
+  contact, as the `adif` exporter writes it, and resolves once the program
+  has answered, with `{ expected, received, confirmed, rejected }`:
+  `rejected` names each `adif` entry, by its index, that the program
+  refused, with the `reason` it gave, or never acknowledged, with none. `to` takes a
+  `transport`, `"tcp"` unless `"udp"`; over UDP the app sends 100 records
+  at a time. A TCP program need not say what it took: `confirmed` is then
+  false, and `received` is what was sent. Or `to` is `{ url,
+  authorization? }`, POSTed to as one batch: a URL on the local network,
+  or an https one on a host your manifest's `domains` lists, with
+  `authorization` as the request's `Authorization` header. At most 10,000
+  records at a time. A program that never answers rejects the transmit
+  after about three seconds over UDP, and five to connect over TCP.
+- **An HDXIP query**, `{ type: "query", filters? }`, goes to a program over
+  TCP and resolves with `{ type: "answer", program, adifVersion, count,
+  adif, lastQsoDate? }`: its contacts as one ADIF file, the shape a
+  `transfer` hook's `pull` returns, how many there are, and the latest
+  `QSO_DATE` among them. A filter names an ADIF field: `QSO_DATE`,
+  `QSO_DATE_OFF`, `TIME_ON` and `TIME_OFF` take `[start, end]`, either end
+  `null` for open; any other field takes a list of values, any of which
+  matches. Every filter must match. An answer may hold a whole log, up to
+  500,000 contacts. The transmit rejects when the program goes quiet for
+  30 seconds, or stops before sending every contact it said it would.
+- **Where the device is only to look at**, in [kiosk mode](/extensions/hooks/commands/#in-kiosk-mode)
+  for a visitor who may not log, a message that commands the other program
+  rejects: `radio_setfrequency`, a PstRotator turn, and every WSJT-X command
+  but `haltTx`, `replay` and `highlightCallsign`. A stop, a question and a
+  contact go out.
+- **At most 600 datagrams a minute per bundle**, an HDXIP transmit counting
+  as one. The web build rejects every transmit but an HDXIP one to a `url`.
+
+### `host.protocols.discover(protocol)`
+
+Extension API 35, under the manifest's `protocols.hdxip` with
+`"transmit"`. Resolves, after about two seconds of looking on each mDNS
+type, with the programs advertising `hdxip` on the local network, this
+app's own advertisements left out. Each is `{ name, address, port,
+transports, program?, programVersion?, call?, adifVersion? }`: its instance
+name, the IPv4 address its host name resolves to, its port, the transports
+it advertises (`tcp`, `udp`), and what its advertisement says of it. The
+web build answers none.
+
+```ts
+const peers = await host.protocols.discover("hdxip")
+const epicLog = peers.find((peer) => peer.program === "EpicLog")
+if (epicLog) await host.protocols.transmit("hdxip", { type: "records", adif }, { address: epicLog.address, port: epicLog.port, transport: "tcp" })
+```
+
+- `protocol` is `"hdxip"`; any other rejects.
+- On iOS and macOS the operator answers the Local Network prompt the first
+  time; until then, and after a refusal, nothing is found.
 
 ### `host.captures`
 
@@ -190,10 +258,13 @@ Each takes the `key` of one of your own listener integrations, switched on;
 any other call rejects, as does every call on the web build.
 
 ```ts
-const key = message.fields?.id ? `n1mm:${message.fields.id}` : undefined
-await host.captures.add("n1mm", message.qso, { dedupeKey: key, sender: from.address })
-if (key) await host.captures.replace("n1mm", key, message.qso)
-if (key) await host.captures.delete("n1mm", key)
+n1mm.onmessage = (message, from) => {
+  const key = message.fields?.id ? `n1mm:${message.fields.id}` : undefined
+  if (message.type === "contactinfo" && message.qso) void host.captures.add("n1mm", message.qso, { dedupeKey: key, sender: from.address })
+  if (!key) return
+  if (message.type === "contactreplace" && message.qso) void host.captures.replace("n1mm", key, message.qso)
+  if (message.type === "contactdelete") void host.captures.delete("n1mm", key)
+}
 await host.captures.status("n1mm", { error: "port 12060 is taken" })
 ```
 
@@ -212,7 +283,11 @@ await host.captures.status("n1mm", { error: "port 12060 is taken" })
   waiting is changed or dropped, and a late copy of a dropped one is not
   captured again; one already in a log takes the fields the program
   changed, keeping what the operator or a lookup put there since, or is
-  deleted from the log, which the operator can undo.
+  deleted from the log, which the operator can undo. A contact added with a
+  `sender` follows that address alone, and any the operator has switched on
+  for your listener: from another, both resolve false. The app takes the
+  address from the message you are handling, so call them from `onmessage`,
+  before you `await` anything.
 - **`status(integrationKey, { error })`**: `error` shows on the
   listener's row why it cannot hear, and null clears it.
 
@@ -332,15 +407,21 @@ here ([Settings panels](/extensions/hooks/settings/#the-secret-field-type)).
 locale, font scale, distance units, logging toggles, bands and modes,
 privacy consents, the active profile's `operatorCall`, `operatorName`,
 `operatorEmail`, `operatorClub` and `operatorSection`, `syncEnabled`,
-`developerMode`, `appName`, `enabledExperiments`, `opStyle`) plus every extension's own
-group under `extensions`, keyed `extension_<key>`. Reading is unrestricted;
-settings are not secrets. Credentials and accounts are absent by design:
-they live in the keychain, through the `account` hook. The `operator*`
-fields beyond the callsign are free-form and may be `''`.
+`developerMode`, `appName`, `enabledExperiments`, `opStyle`) plus your
+extension's groups under `extensions`, keyed `extension_<key>`: the one
+`setSettings` writes, and one for each sub-extension and settings panel
+keyed under yours. The app's values are every extension's to read, and
+settings are not secrets. Another extension's groups are not in the view.
+Credentials and accounts are absent by design: they live in the keychain,
+through the `account` hook. The `operator*` fields beyond the callsign are
+free-form and may be `''`.
 
 `setSettings` writes into **your** group only; the namespace is added for
 you. Persisted by the app, and the storage behind a Tier 1 settings panel's
-fields. [Settings panels](/extensions/hooks/settings/#reading-and-writing-settings) has the
+fields. Your bundle's groups hold at most **131,072 characters** of JSON
+between them with the write merged in, counting the group of every
+extension the bundle defines; a `setSettings` past that throws and keeps
+nothing. [Settings panels](/extensions/hooks/settings/#reading-and-writing-settings) has the
 field-level view.
 
 ### `host.searchSettings({ args, kind? })`
@@ -403,8 +484,8 @@ one extension's at a time: while another extension's dialogs are up, yours
 waits for them to close. You may have **3 open**, one over the other, **3
 waiting**, and open **10 a minute**; past any of these the call throws, as
 it does before your extension has activated. (A
-bundle built with an SDK before 1.12.6 opens its forms without naming
-itself, and every such form shares one budget, as one extension's.)
+bundle built with an SDK before 1.12.6 opens no dialog: its `host.showForm`
+throws, and says to rebuild with a current SDK.)
 
 ### `host.showMessage({ presentation, title?, text, icon?, actions? })`
 
@@ -413,6 +494,9 @@ dialog surface and budget above, opening when the surface is free, and the
 call answers at once, so a hook may await it. For a result a hook cannot
 carry in its return value, such as a lookup hitting an authentication error.
 Where a hook's result can carry a `userMessage` (spot posting), prefer that.
+
+The app marks every dialog and notice of yours with your extension's name
+([Forms](/extensions/hooks/forms/#whose-dialog-it-is)).
 
 ### `host.statusBar`
 
@@ -435,7 +519,7 @@ minute**. Past any of these the call throws.
 
 | Call | |
 | --- | --- |
-| `post({ key, category, text, icon, priority?, iconColor?, textColor?, radio?, expiresInSeconds?, action? })` | A message on the FYI line under the call info, replacing the one under `key`. `category` is `alert`, `warning`, `operational` or `info`; `priority` `high`, `normal` (the default) or `low`; `text` one line of inline markdown; `icon` a Material Design Icons name; `iconColor` and `textColor` `#RRGGBB` or `#AARRGGBB`; `radio` `A` or `B` for a message about one radio, shown in that radio's set alone, omitted for one about the station, shown in both; `expiresInSeconds` takes it down on its own, 1 to 86,400; `action` is run by the tap that puts it away, one of the notice actions above, its `label` not shown |
+| `post({ key, category, text, icon, priority?, iconColor?, textColor?, radio?, expiresInSeconds?, action? })` | A message on the FYI line under the call info, replacing the one under `key`. `category` is `alert`, `warning`, `operational` or `info`; `priority` `high`, `normal` (the default) or `low`; `text` one line of inline markdown; `icon` a Material Design Icons name; `iconColor` and `textColor` `#RRGGBB`, `#AARRGGBB` or (API 34) [a theme color's name](/extensions/hooks/scenes/#the-render-environment) such as `tone.good`, drawn in the theme the line is in; `radio` `A` or `B` for a message about one radio, shown in that radio's set alone, omitted for one about the station, shown in both; `expiresInSeconds` takes it down on its own, 1 to 86,400; `action` is run by the tap that puts it away, one of the notice actions above, its `label` not shown |
 | `clear(key)` | Takes down the message under `key` |
 
 Extension API 14. The line shows every message's text, the most severe
@@ -464,11 +548,14 @@ Extension API 12, `requiresRadioWrite`. Puts a station into the logging
 fields of the operation in front, as tapping its spot does: `qso.their.call`,
 and `freq`, `band`, `mode` and `refs` where given; nothing else reaches the
 fields. With `operationUuid`, only that operation's. Answers
-`{ accepted }`, false when no such operation is open. It tunes the radio as a
+`{ accepted }`, false when no such operation is open. The Chasing view is in
+front as an operation is while it is on screen with none open over it, under
+the `operationUuid` `''`, for this, `updateDraft` and `draftSuggestions`
+alike. It tunes the radio as a
 tap does, and it is refused except from inside your own panel's `onEvent`:
 it answers the operator clicking something, never a timer or a render.
 
-### `host.updateDraft(patch, { replace?, operationUuid? })`
+### `host.updateDraft(patch, { replace?, set?, operationUuid? })`
 
 Extension API 22, `requiresDraftWrite`. Changes the QSO the operator is
 composing in the operation in front, or in `operationUuid`'s only (an
@@ -483,15 +570,62 @@ A field of the wrong kind rejects, naming it, and changes nothing: `notes`
 and the calls are text, `their` and `our` are objects, `refs` is a list of
 refs, each with a `type` and plain values (text, numbers, true or false), a
 grid is a Maidenhead locator, `lat` comes with `lon`, and `startAtMillis` is
-a whole number; a number written as text, `freq: "14074"`, is taken as the
-number. A top-level field the app does not know goes in as it is, except
+a whole number a `Date` can hold; a number written as text, `freq: "14074"`,
+is taken as the number. A top-level field the app does not know goes in as it is, except
 `history`, the app's record of where the contact came from, which a patch
 never sets or clears. A grid written or cleared without `lat` and `lon`
 clears the coordinates beside it, which would otherwise outrank it.
 `freq`, `band` and `mode` move the radio with the fields, so a patch naming
-any of them also needs `requiresRadioWrite`. Answers `{ accepted }`, false
-when no such operation is open, or an existing QSO is open for editing in
-place of the draft.
+any of them also needs `requiresRadioWrite`. `set` (API 35) names the
+[logging set](#logging-sets) whose contact it changes. Answers
+`{ accepted }`, false when no such operation is open, an existing QSO is
+open for editing in place of the draft, or the set is not there.
+
+### `host.logQso(qso, { set?, operationUuid? })`
+
+Extension API 35, `requiresLogWrite`. Logs a contact in the operation in
+front, as its Log button logs one, with nobody at the button: an FT8
+sequencer logging on the 73, say. With `operationUuid`, only while that
+operation is the one in front. `qso` is read as `updateDraft` reads a
+patch, and a field of the wrong kind rejects the same way; it needs
+`their.call`, and is timed now when it has no `startAtMillis`. While the
+contact being composed is this one (the same call, the reports, band and
+mode `qso` names, and its grid or none), the logging fields log it, with whatever the
+operator added to it; where they would not (an exchange the operation's
+scoring still wants), it stays in them for the operator to finish. Any
+other contact being composed stays as it is, and this one is logged
+beside it. `freq`, `band` and `mode` go in the log as written and move no
+radio, so need no radio grant. A contact logged on its own records your
+extension as where it came from, as one your command adds does; one the
+fields log is the operator's, as their Log button's is. With `set`, only
+that [logging set](#logging-sets)'s fields are asked whether they hold it,
+and a contact logged on its own is that set's radio's.
+Answers `{ logged }`, false when it was not: no such operation in front,
+the set not there, or left in the fields.
+
+### `host.getDraft({ set?, operationUuid? })`
+
+Extension API 35. The new contact a [logging set](#logging-sets) holds in
+the operation in front, or in `operationUuid`'s only: what the operator has
+typed, as it would be logged, the exchange on its refs. Answers
+`{ set, qso }`, the set read and its contact, `qso` `null` while the
+set's fields hold nothing; `null` when no such operation is open, an
+existing QSO is open for editing, or the set is not there. Needs no grant:
+it reads what the operator typed, as `observe` hands an assistant.
+
+### Logging sets
+
+Under SO2R the logging panel has two sets of fields, `A` for the logging
+radio and `B` for Radio B, each composing its own contact; without it, `A`
+alone. `updateDraft`, `logQso` and `getDraft` take `set` (API 35) to name
+one: a click on a call a decoder copied from Radio B fills set B's call,
+wherever the keyboard is. Left out, `updateDraft` and `getDraft` take the
+set the keyboard is in, as `operating` marks its radio in
+`host.listRadios`, and `logQso` asks every set whether it holds the
+contact, logging it on its own as the keyboard's set's when none does.
+Naming `B` while SO2R
+is off is answered as no such set, never redirected to `A`; a `set` that
+is neither rejects.
 
 ### `host.updateScene(instanceId, patch)`
 
@@ -504,6 +638,59 @@ false when it shows no scene from that placement, or not the one the patch
 was taken from, in which case it renders the panel again. Rejects, applying
 nothing, when a step cannot apply or the scene it would leave is not a
 valid one. Only your own panels' placements.
+
+### `host.showPanel({ panel, title? })`
+
+Extension API 35. Opens one of your own panels, by its descriptor's `key`,
+in a pane over the view in front: a card at a pane's width on a large
+window, the whole screen on a phone, as the app opens its own detail panes.
+It is that panel as a placed pane is, rendered with the view's render
+arguments, woken by the same triggers and answering events through
+`onEvent`, under an `instanceId` of its own: the panel's id with `#modal`.
+That placement keeps its own config, apart from every pane placed in a
+layout, `host.updateScene` reaches it by that id, and `onPlacement` hears
+it placed while it is open. `title` heads the pane until a render's own
+`title` replaces it, as one replaces a tab's.
+
+It answers the operator, so it is called only from your panel's `onEvent`
+answering a click, and within the five seconds the app gives that answer:
+from a timer, a socket, a render, any other hook, or an event with a
+`gesture` or a drag's `change`, it throws, since it would open over what the
+operator is doing with nothing on screen asking for it. A command opens one
+with its [`showPanel` action](/extensions/hooks/commands/#interpreting).
+
+It answers at once: `{ accepted: true }`, the pane opening as soon as the
+dialog surface is free, or `{ accepted: false, reason }`: `invalid` for no
+panel of yours by that key, `open` while that panel is already open in a
+pane of this kind, `busy` while another extension's dialog is up, since it
+would otherwise open whenever that one closes, and `unavailable` with no
+view open to open it over. It
+closes when the operator closes it, or when an `onEvent` answer carries
+`close: true` ([Events and results](/extensions/hooks/scenes/#events-and-results)).
+
+It is a dialog as `host.showForm`'s are, on the same surface and the same
+budget: one extension's at a time, **3 open**, **3 waiting** and **10 a
+minute**, past which the call throws.
+
+### `host.showFullSize(instanceId, show?)`
+
+Extension API 35. Shows a placement of your own panel full size, as the
+operator's double tap on its title does, or with `show` `false` puts it
+back. `instanceId` is the placement's, from its render args. Only the pane
+in the view in front takes it, a dialog or the command palette over that
+view included: one in a view under another, or in the pane `host.showPanel`
+opened, is `missing`.
+
+Showing answers the operator, as `host.showPanel` does: only from your
+panel's `onEvent` answering a click, and from anywhere else it throws. A command shows one
+with its [`showFullSize` action](/extensions/hooks/commands/#interpreting). Putting a pane
+back takes nothing from the operator, and any hook may.
+
+Answers `{ accepted }`, and a refusal carries a `reason`: `missing` when no
+view in front shows the placement; `editing` while its layout is being
+edited; `busy` while the operator has another pane full size, which is not
+taken from them; and `unexpandable` for a panel declared `expandable:
+false`.
 
 ### `host.draftSuggestions`
 
@@ -579,7 +766,14 @@ it out.
 `get`, `apply` and `remove` need a view of that kind open, and refuse
 `closed` otherwise. They also refuse `editing` and `invalid` as above, and
 `apply` and `remove` refuse `unavailable` on a device that does not offer
-named layouts. `apply` answers `invalid` with a `message` for a document
+named layouts. A `themeOverride` in a view's or a pane's `options` is kept
+only from an extension that declares `requiresThemeControl` (API 34);
+without it `apply` leaves the overrides out and answers `themeDropped`. The
+address of a Web Site pane (`website`) is the operator's to type: `apply`
+leaves a document's `url` for one out, and the pane asks for it, unless a pane
+of theirs has that very address already. So start from what `get` answers to
+change a layout and keep the addresses typed in it.
+`apply` answers `invalid` with a `message` for a document
 that is not a layout, and `empty` when it places nothing the view can hold.
 `notOwn` is a layout that is the operator's, or another extension's. The last
 layout a view has is never removed: `remove` refuses it `invalid`. A
@@ -587,11 +781,66 @@ layout a view has is never removed: `remove` refuses it `invalid`. A
 refused, rejects the call, and the operator is shown a notice naming your
 extension.
 
+### `host.themes`
+
+Extension API 34, `requiresThemeControl`. Colors of your own laid over the
+operator's theme: a coach dimming the Operation view at night, a contest
+helper tinting the pane of its panel.
+
+| Call | Does |
+| --- | --- |
+| `override({ key, scope, patch })` | Lays `patch` over the operator's colors at `scope`, under your own `key`, in place of what you laid under it before |
+| `clear(key)` | Takes your layer `key` away, if you hold one |
+
+**`scope`** is a whole `view` (`operation`, `logs`, `chase` or `home`), one
+`layout` of it by its id from `host.layouts.list()`, or the pane that holds
+a `panel`, in whichever layout places it. Never both `layout` and `panel`.
+A panel's own id reaches every pane holding one of it; an instance's id, as
+`host.layouts.list()` names it, reaches that pane alone, over the panel's
+layer.
+
+**`patch`** is an override, the shape of a layout's `themeOverride`: a
+`theme` by its id, a `mode` (`light` or `dark`), tokens set under `colors`
+as a [theme document](/extensions/hooks/themes/#colors) sets them, and tokens changed in
+bulk under `adjust`, by name or by a prefix ending in `*`:
+
+```ts
+await host.themes.override({
+  key: "night",
+  scope: { view: "operation" },
+  patch: { mode: "dark", adjust: { "*": { darken: 0.15 } } },
+})
+```
+
+Your layer sits over the operator's override at the same scope, and under
+anything at the next scope in: a layer over the whole view is under a
+pane's own override. Several layers at one scope are laid in the order
+first stated. The operator is told on the status bar, naming your
+extension, when a layer changes the colors and when one is taken away. One
+stated again as it was says nothing.
+
+**A layer lasts while your runtime runs.** It is never stored: your
+extension disabled or updated takes it away. When the runtime restarts,
+your layers stay drawn until your extension has activated again, and the
+ones you have not stated again by then go. An assistant states its layers
+again when `observe` is called with `open`.
+
+You hold at most 16 layers at once; change one you hold, or clear one, to
+lay another.
+
+Both answer `{ accepted }`, and a refusal carries a `reason`, with
+`message` saying more where there is more to say: `invalid` for a `key`
+that is not 1 to 64 characters, a `scope` naming no view or a `layout` the
+view does not keep, or a `patch` that sets nothing, is over 16 KB as JSON
+or has something wrong in it; `tooMany` for a new layer past your 16;
+`unavailable` where the app draws no themes.
+
 ## Reading the app
 
 | Call | Answers |
 | --- | --- |
 | `host.getVersionInfo()` | `{ platform, edition, version, versionName, buildNumber, gitSha }`; `buildNumber` is `null` on a development build |
+| `host.theme.get()` | `{ key, brightness, colors }` (API 34): the app's own theme in the mode it is in, `colors` every color by name as a panel's [render environment](/extensions/hooks/scenes/#the-render-environment) has them. For a hook that is not a panel; a panel reads its `environment`, the theme of its own pane. Nothing announces a change: ask when you draw |
 | `host.getLocation()` | `{ latitude, longitude, accuracyMeters? }`, or `null` when location is unavailable, denied or off. `accuracyMeters` (API 32) is the fix's horizontal accuracy in metres and is present only when reported. Needs `requiresLocation`; may prompt the operator the first time |
 | `host.translate(key)` / `host.translateAll(keys)` | One of the app's own strings by dot-path key in the active locale, or `null`; many in one round trip |
 | `host.log(message)` | A line in the app's debug output, prefixed with your key |
@@ -633,10 +882,12 @@ documents them.
 | `host.setRadioSpectrum({ id, selection?, mode?, spanHz?, refLevelDb?, speed? })` | `requiresRadioWrite` | 6 |
 | `host.sendRadioCw`, `host.playRadioVoice`, `host.setRadioPtt`, `host.stopRadioTransmit` | `requiresRadioWrite` | 7 |
 | `host.sendRadioRaw({ id, selection?, text \| bytes, replyMs?, until? })` | `requiresRadioRaw` | 11 |
+| `host.showRadioSettings({ id, selection? })`: the logging radio's settings dialog, from a panel's click | `requiresRadioWrite` | 36 |
 | `host.listEquipment()`: the antenna switches and rotators, and amplifiers from 32 | `requiresRadioRead` | 23 |
 | `host.setAntenna({ id, port, antenna })`, `host.setRotator({ id, azimuth, elevation? })`, `host.stopRotator({ id })` | `requiresRadioWrite` | 23 |
 | `host.setEquipmentConnection({ id, connected })` | `requiresRadioWrite` | 23 |
 | `host.setAmplifier({ id, key })`, `host.setAmplifier({ id, power })`: an amplifier's key or power | `requiresRadioWrite` | 32 |
+| `host.modems.open(kind, { radio? })`: the app's CW, RTTY, FT8 and FT4 decoders on a radio's receive audio; `host.modems.kindFor(radio?)`, the one it reads the radio with as tuned | `requiresRadioRead` | 35 |
 
 ## The DX cluster
 
@@ -738,11 +989,13 @@ older than the feature; call the optional reads as `ctx.getSpots?.()`.
 | `listOperations?({ limit?, open? })` | The operator's operations, the most recent first, as the list of operations shows them: `{ uuid, stationCall, title, refs, grid, qsoCount, startAtMillisMin, startAtMillisMax, open, front }`, a contest's refs marked `contest: true`, where `open` is one a view shows now and `front` the one in front. With `open: true`, only the open ones, the front one first, which reads none of the rest. Deleted ones are left out. `limit` is 50 when omitted, never more than 500; a malformed or unknown option rejects; `[]` where the host keeps no log. Extension API 25 |
 | `getQsos?(operationUuid)` | Every contact in the operation, oldest first, soft-deleted ones excluded, event markers (`band: 'event'`) included; `null` when the operation is unknown or the host has no log access, distinct from `[]`. Every extension reads one shared copy of the log, which asks the app only for what changed since the last read, so the whole log crosses the bridge once; each call gets a new array. From API 9 its QSOs are that shared copy, frozen: a write throws, so copy what you mean to change. Under an older `api` each call gets QSOs of its own |
 | `getScores?(operationUuid)` | The operation's score as the app holds it: each scorer's tallies for the whole operation, as its [`scoring` hook](/extensions/hooks/scoring/#scoring) last summed them up (a `ContestScorer`'s `summarizeScore`), by scorer key (a contest's or an activity's is its extension's key, the app's own DXCC, states and bands `core`), contests first, then activities, and `core` last: `{ [scorerKey]: { [tallyKey]: ScoreTally } }`. It reads what is held and never scores, so a contact logged a moment ago may not be counted yet. `null` where `getQsos` is, `{}` for an operation not scored yet. Extension API 28 |
+| `getChecklist?({ program, holder?, edition? })` | A [chasing program](/extensions/hooks/scoring/#chasing)'s checklist as the app keeps it, yours or another extension's: each filled slot at the best claim on it, `{ holder, ref, band, mode, level, label? }`, every holder's unless `holder` names one, in the program's current edition unless `edition` names another (an `event` program has none, so name it). `null` where the app keeps no checklist for the program, or has not yet built it from the whole log at the program's current `version`: count the log with `getQsos` then. The checklist takes a contact in a moment after it is logged, so a panel reading it declares the [`checklist` trigger](/extensions/hooks/panels/#triggers) beside `qsoLogged`. Extension API 35 |
 | `getHistoryForCall?(call, options?)` | The most recent contacts logged with `call` across every operation, newest first, five unless `limit` says otherwise and never more than 50; `[]` for none. Options narrow before ordering: `refType` (a ref on the contact or its operation), `refPrefix` (such a ref whose code starts with it, ignoring case; with `refType`, the same ref must pass both), `refsSegmentAware: true` (read an operation's refs as they stood at each contact, so a rove's second park is seen), `operation`/`excludeOperation`, `band`/`excludeBand`, `mode`/`excludeMode` (`SSB` matches its sidebands, `CW`/`PHONE`/`DATA` their families), whole UTC days `fromDate`/`toDate`, exact instants `fromTime`/`toTime` (both also as `…Millis`); all bounds inclusive. A malformed or unknown option, or an include option with no values (`operation: []`), rejects. Every host at API level 2 or later applies them; an older host may ignore the options and answer the latest five unfiltered, so below level 2 re-check on the results what you rely on; an empty answer there means none among the latest five |
 | `findCalls?(call, options?)` | The callsigns logged before, across every operation, that `call`, the text being typed, could be: the whole call (`exact`), a call it appears inside (`partial`), or one a single edit away (`oneEdit`: a character changed, added or removed, or two neighbors swapped). A `?` in `call` stands for any one character and turns one-edit matching off. Each comes as `{ call, match, count, lastAtMillis }`: how it matched, how many contacts it has, and when the latest started (`null` when none has a start time). Closest matches first, then the most worked, then the most recent; `[]` for none or no log access. Takes `getHistoryForCall`'s filters, which narrow the contacts counted, with `match` (one kind or a list of them, every kind when omitted) and `limit` (20 when omitted, never more than 100). A `call` holding anything but letters, digits, `/` and `?`, or longer than 20 characters, or a malformed or unknown option, rejects. A partial match reads every callsign in the log, about 12 ms on 300,000 contacts. Extension API 25 |
-| `scoreCandidates?(candidates, options?)` | What logging each of `candidates`, an object of QSOs by your own keys, would be in the operation open in front, judged by the scorers that judge the contact being typed: each key's `{ notices, alerts, icons?, value? }`, such as `duplicate` or a new multiplier, absent where no scorer had anything to say. `value` (API 30) is the most points a scorer the operation names gives it, never an `'always'` scorer's nor one a hunted reference brought in; an extension declaring an older API is answered as before, with no `value` and no entry for a candidate a scorer only valued. Each candidate is a QSO as far as it is known: `their.call`, `band`, `mode`, `refs`. The operation is `options.operationUuid`, by default the hook's own `operation`, and only while it is open in front; `null` when it is not, and while the app is still scoring a long log (the first pass after it opens, or a pass running past a second), when asking again shortly answers. At most 20 candidates a call; more rejects. Extension API 25 |
+| `scoreCandidates?(candidates, options?)` | What logging each of `candidates`, an object of QSOs by your own keys, would be in the operation open in front, judged by the scorers that judge the contact being typed: each key's `{ notices, alerts, icons?, value? }`, such as `duplicate` or a new multiplier, absent where no scorer had anything to say. `value` (API 30) is the most points a scorer the operation names gives it, never an `'always'` scorer's nor one a hunted reference brought in; an extension declaring an older API is answered as before, with no `value` and no entry for a candidate a scorer only valued. Each candidate is a QSO as far as it is known: `their.call`, `band`, `mode`, `refs`. The operation is `options.operationUuid`, by default the hook's own `operation`, and only while it is open in front; `null` when it is not, and while the app is still scoring a long log (the first pass after it opens, or a pass running past a second), when asking again shortly answers. In the Chasing view it is always `null`: Chasing judges its spots by the operator's goals, not by scorers. At most 20 candidates a call; more rejects. Extension API 25 |
+| `getExchangeFields?(qso, options?)` | The exchange fields the logging row draws for `qso` in the operation open in front: each `text`, `options` and `serial` control of an activity the operation runs, in the order they are sent, with the `extensionKey` of the extension that declared it. `qso` is a contact as far as it is known, `their.call` and `opStyle`, and reaches the activities' [`loggingControls`](/extensions/hooks/activities/#controls) as the row's own contact does, so a field that follows the call follows yours: ask about `9A1A` and 9A DX answers its county list, about `DL1ABC` its zone. A decoder reads from them what to expect after `5NN`: an `options` list, a `pattern`, a `numeric` field, a `suggestedValue`. The operation is `options.operationUuid`, by default the hook's own `operation`, and only while it is open in front; `null` when it is not, and when an activity could not be asked, as while extensions restart: ask again later. Extension API 35 |
 | `getSpotsForCall?(call, maxAgeMinutes?)` | The spots the app already holds for `call`, newest first, no older than `maxAgeMinutes` (default 30) by the spot's own time. Reads the cache and never fetches, so it is cheap enough for a lookup |
-| `getSpots?(options?)` | The spots board the app holds, never a fetch. By default the operator's own board, filtered and merged as their Spots Panel shows it, so one spot can stand for several stations (`their.call` comma-joined); `filter: 'all'` starts from every held spot, one per source report, and `filter: 'sources'` (API 19) from those of the sources the operator has on, with none of the panel's other filters. `maxAgeMinutes`, `band`, `mode` (or a family: `SSB`, `Phone`, `CW`, `Digital`) and `source` (a source's hook key, carried on each spot as `hookKey`) narrow it. Each spot carries `annotations` (`worked`, `isSelf`, `notices`) when there is an operation to judge it against (`operationUuid`, or the hook's own `operation`); the verdicts are the ones the app already holds for the operation on screen, so the call never waits on a scorer, and another operation's spots come back unannotated rather than guessed. From API 12 each also carries `display`: `icons`, every icon the row may show as `{ icon, iconColor?, kind }` for `scoring`, `chasing` and `reference` in that order, no icon twice (the panel draws three, at least one of each kind there is while three allow, references giving way first); `icon` and `iconColor`, the first reference's, and all an older host sends; and `emoji`. From API 21 each spot carries its `id` (a merged one its reports' `ids` too), what [`host.spots.mark`](/extensions/hooks/spots/#spots) names; an assistant's marks come first among `icons` as `kind: "assistant"`, with `display.notes`, `display.boost`, and `display.hidden` on a spot one hid, which only `filter: 'all'` answers with. From API 28 each spot carries `guess`, what the app's offline lookups guess of the station as the operation on screen runs: `state`, `arrlSection`, and `grid` and `lat`/`lon` only where a lookup placed it (never its country's centroid), each part absent where nothing knows it, and the whole until the board has looked the call up, or wherever `annotations` is; the `spots` trigger fires when an answer lands. `annotate: false` returns spots as their sources gave them. The spots the operator makes on this device come under `hookKey: 'local'`: the station being worked, and a call not fully copied (`W1A?`). The operator's band tags are no spots: `getBandAnnotations` has them. A malformed or unknown option rejects. A panel's `spots` trigger fires whenever this answer may have moved |
+| `getSpots?(options?)` | The spots board the app holds, never a fetch. By default the operator's own board, filtered and merged as their Spots Panel shows it, so one spot can stand for several stations (`their.call` comma-joined); `filter: 'all'` starts from every held spot, one per source report, and `filter: 'sources'` (API 19) from those of the sources the operator has on, with none of the panel's other filters. `maxAgeMinutes`, `band`, `mode` (or a family: `SSB`, `Phone`, `CW`, `Digital`) and `source` (a source's hook key, carried on each spot as `hookKey`) narrow it. Each spot carries `annotations` (`worked`, `isSelf`, `notices`) when there is an operation to judge it against (`operationUuid`, or the hook's own `operation`); the verdicts are the ones the app already holds for the operation on screen, so the call never waits on a scorer, and another operation's spots come back unannotated rather than guessed. From API 12 each also carries `display`: `icons`, every icon the row may show as `{ icon, iconColor?, kind }` for `scoring`, `chasing` and `reference` in that order, no icon twice (the panel draws three, at least one of each kind there is while three allow, references giving way first); `icon` and `iconColor`, the first reference's, and all an older host sends; and `emoji`. From API 21 each spot carries its `id` (a merged one its reports' `ids` too), what [`host.spots.mark`](/extensions/hooks/spots/#spots) names; an assistant's marks come first among `icons` as `kind: "assistant"`, with `display.notes`, `display.boost`, and `display.hidden` on a spot one hid, which only `filter: 'all'` answers with. From API 28 each spot carries `guess`, what the app's offline lookups guess of the station as the operation on screen runs: `state`, `arrlSection`, and `grid` and `lat`/`lon` only where a lookup placed it (never its country's centroid), each part absent where nothing knows it, and the whole until the board has looked the call up, or wherever `annotations` is; the `spots` trigger fires when an answer lands. `annotate: false` returns spots as their sources gave them. The spots the operator makes on this device come under `hookKey: 'local'`: the station being worked, and a call not fully copied (`W1A?`). They are no extension's to push to. The operator's band tags are no spots: `getBandAnnotations` has them. A malformed or unknown option rejects. A panel's `spots` trigger fires whenever this answer may have moved |
 | `getBandAnnotations?({ band, station? })` | What is said about the band: what extensions put with `host.bandAnnotations`, the operator's band tags (`source: 'user'`), and what the `bandAnnotations` hooks answer, for `station`'s location, by default the station of the hook's own `operation`. Never waits on a hook: the first read of a band asks them in the background, and a panel's `spots` trigger fires when they answer or anything put changes. Expired ones are left out. Each carries its `band`, `importance` and `source`. [Spots](/extensions/hooks/spots/#bandannotations) has the shape. API 20 |
 
 The log reads carry a whole log across the bridge the first time; fine when

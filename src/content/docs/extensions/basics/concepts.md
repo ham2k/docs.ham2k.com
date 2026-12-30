@@ -2,7 +2,7 @@
 title: 'How extensions run'
 description: 'Sandbox, bundles, activation, hooks, host calls, storage, budgets, API levels'
 sidebar:
-  order: 4
+  order: 5
 ---
 
 This page is the mental model the reference pages assume: what the sandbox
@@ -94,9 +94,10 @@ A hook is an object whose methods the app calls. You register it under a
 optional **priority**:
 
 - The key defaults to your extension's key. Where you register several hooks
-  in one category, each key is your key or your key followed by `_` and a
-  suffix. The key is what the app shows when it says where something came
-  from, and what addresses storage that belongs to the hook.
+  in one category, each key is your key followed by `-` or `_` and a suffix;
+  a hook under any other key is not registered. The key is what the app
+  shows when it says where something came from, and what addresses storage
+  that belongs to the hook.
 - Priority orders hooks within a category. Higher runs first; the default
   is 0.
 
@@ -156,6 +157,8 @@ runs and the error names the budget.
 | `host.fetch` bodies | 16 MiB each way |
 | Key-value storage | 10 keys per bundle, each key plus value at most 4,096 characters of JSON |
 | Keychain values | 10 keys per bundle, each key plus value at most 4,096 characters of JSON |
+| Settings (`host.setSettings`) | 131,072 characters of JSON per bundle, across the groups of every extension it defines |
+| Account sessions | 16,384 characters of JSON each; sessions for 32 accounts per bundle |
 | Status bar | 8 keys per extension; strings at most 1,024 characters; updates reach the footer at most every 100 ms |
 | FYI line | 4 messages per extension; `text` at most 256 characters, other strings 1,024; posts reach the line at most once a second |
 | Notices | 10 a minute; text at most 16,384 characters |
@@ -164,6 +167,7 @@ runs and the error names the budget.
 | Timers | 16 live; callbacks average at most 10% of real time, with 5 s of burst |
 | Radio commands | 4 of yours queued at once; one that cannot go out within 2 s expires |
 | Candidates scored | 20 per `ctx.scoreCandidates` call |
+| [Transfer pushes](/extensions/hooks/import-export/#transfer) | 25 records by default, up to 500 (extension API 33) or 2,500 (extension API 35); a larger `chunkSize` is held to the ceiling rather than refused. One minute a call, or 120 ms a record once that is longer, given in `timeLimitMillis`; a call past it stops the push |
 | Random bytes | 4,096 per `host.randomBytes` call |
 | Account files | 64 KiB per `file` account field |
 | Panel content | 262,144 characters of markdown, 1,048,576 of SVG, 4,194,304 of HTML |
@@ -208,12 +212,20 @@ operator before they install it: the hosts `host.fetch` may call
 capability grants (`requiresLocation`, `requiresRadioRead`,
 `requiresRadioWrite`, `requiresRadioRaw`, `requiresClusterRead`,
 `requiresClusterSpot`, `requiresClusterCommand`, `requiresSettingsWrite`,
-`requiresDraftWrite`, `requiresLayoutControl`, `requiresCapture`,
-`requiresAnyDataFileUrl`).
+`requiresDraftWrite`, `requiresLogWrite`, `requiresLayoutControl`, `requiresThemeControl`,
+`requiresCapture`, `requiresAnyDataFileUrl`).
 An undeclared call is refused where it is made, not at build time, so an
 extension that reaches for something it did not ask for fails in front of
 the operator. Declare the least you need: the consent screen names every
 item. [The manifest](/extensions/basics/manifest/) lists them all.
+
+The same screen lists what every extension can do with no grant at all:
+read the operator's logs, read their callsign, name, email and settings, and
+show dialogs, messages and notices marked with its name. For a file or a
+link it also says that the extension is not from the catalog and that nobody
+at Ham2K reviewed it. [Trust and isolation](/extensions/basics/trust/) has what the app
+assumes about an extension by where it came from, and what it keeps one
+extension from doing to another.
 
 ## API levels
 
@@ -258,4 +270,7 @@ it. [Packaging](/extensions/shipping/packaging/#api-levels) lists what each leve
 
 `host.log(message)` writes to the app's debug output, prefixed with your key.
 A desktop build prints it to the terminal it was started from, which is the
-quickest way to watch an extension while you work on it.
+quickest way to watch an extension while you work on it. The app writes the
+key, so a line under yours is yours. `console.log` is one console for every
+extension: a line from it is prefixed `[?]`, or with your bundle's key while
+the bundle is still loading.

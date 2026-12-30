@@ -84,7 +84,10 @@ registerHook("account", {
   answer a sentence that says so, when the login fails; the app shows it.
 - **`host.setAccountSession(session)`** stores a session (a token, an
   expiry) beside the credentials, in the keychain. Your hooks then find both
-  on `ctx.account.credentials` and `ctx.account.session`.
+  on `ctx.account.credentials` and `ctx.account.session`. A session is at
+  most **16,384 characters** of JSON; a larger one throws, and the one
+  stored before stays. A bundle keeps a session for at most **32 accounts**,
+  and a `setAccountSession` for one more throws.
 - **`oauth2`** is `{ issuer, clientId, redirectUrl, webhookRedirectUrl?,
   scopes }` and the app runs the whole PKCE flow itself. `redirectUrl` is
   the native custom-scheme redirect, `com.ham2k.logger.<edition>.auth://…`,
@@ -153,7 +156,17 @@ method follows:
   of these methods reports to an operator in the middle of an action.
 - **`sync`** passes `claims` through beside `operations` and `qsos`, both
   ways, once the server's reply has said it takes them
-  (`meta.flags.claims`).
+  (`meta.flags.claims`), and `importFiles`, the log files the account
+  imported, once it has said it takes those (`meta.flags.imports`;
+  Extension API 33).
+- **`importFileCopyRequest`** (Extension API 33) answers the request that
+  reaches the account's copy of a log file it imported, through one of its
+  synced `importFiles` rows by `uuid`: `{ url, headers }`. The app sends it
+  itself, the file never passing through the extension, and asks again with
+  `renew: true` when the headers are refused (401). The service answers
+  `HEAD` with 200 when it holds the copy and 404 when not, `GET` with the
+  gzipped file, and stores a `PUT`'s gzipped body; a row it does not hold
+  yet answers 409. The URL must be on one of the extension's `domains`.
 - **`linkClient` must not mail anything.** It asks to join another account
   and answers a pending challenge code, an immediately active permission for
   an already-permitted account, or a blank permission for QR linking; an
@@ -201,3 +214,8 @@ method follows:
   answer beside `error` and `error_status`: its `code`, and for a sync round
   what the server took before refusing it. A server error throws, as it does
   for `sync`.
+- **Operations members kept** (API 34): on the owner's own devices, `sync`
+  answers `proposed_operations`, each operation of the account that members'
+  devices kept while the owner's were away, with what waits counted; the app
+  confirms one by uploading it. `getProposedOperation` reads what waits, for
+  the operator to see before accepting.

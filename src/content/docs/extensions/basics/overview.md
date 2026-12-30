@@ -35,6 +35,7 @@ the catalog reads before deciding where to list it.
 | An integration | an operation's contacts sent on as they are logged: a log service, an online scoreboard, another program | [Integrations](/extensions/hooks/integrations/) |
 | A radio panel | reading and commanding the operator's transceiver | [Radio control](/extensions/hooks/radio/) |
 | A command | text the operator types in the call field | [Commands & templates](/extensions/hooks/commands/) |
+| A theme | the app's colors, for the operator to pick | [Themes](/extensions/hooks/themes/) |
 | An account, a settings panel | credentials in the keychain, preferences in Settings | [Accounts & sync](/extensions/hooks/accounts/), [Settings panels](/extensions/hooks/settings/) |
 
 One extension may be several of these at once. POTA is an activity, a lookup
@@ -133,6 +134,9 @@ Read in this order the first time:
    do, and the checklist to build against.
 7. [Packaging](/extensions/shipping/packaging/) and [Publishing](/extensions/shipping/publishing/).
 
+No Node on the machine, or an extension small enough not to want a build?
+[An extension without a build](/extensions/basics/plain-scripts/) is two files written by hand.
+
 Writing with a coding agent? Put [AGENTS.md](/extensions/tools/agents/) in your project. It
 is the same material, condensed for an agent that reads it before touching
 anything.
@@ -142,9 +146,11 @@ anything.
 | Page | What it covers |
 | --- | --- |
 | [Getting started](/extensions/basics/getting-started/) | Setup, the project layout, build, pack, install, the dev server |
+| [An extension without a build](/extensions/basics/plain-scripts/) | Two hand-written files and no Node: linking the folder in Developer settings, what a plain `index.js` can import, how the app runs it, exporting the `.h2kext` |
 | [How extensions run](/extensions/basics/concepts/) | Sandbox, bundles, activation, hooks, host calls, storage, budgets, API levels |
 | [The manifest](/extensions/basics/manifest/) | Every manifest field; grants; relevance; settings placement; the packer's rules |
 | [The host API](/extensions/basics/host/) | Every `host.*` call, the hook context, the in-runtime `hooks.*` calls, the budgets |
+| [Trust and isolation](/extensions/basics/trust/) | What the app assumes about an extension by where it came from, who a call is from, what one extension is kept from |
 | [Text and locale](/extensions/basics/localization/) | Translating your strings, numbers and dates, what the engine lacks |
 | [How hooks work](/extensions/hooks/how-hooks-work/) | Registration, keys and priority, invocation shapes, isolation, the category list |
 | [Lookups](/extensions/hooks/lookups/) | `lookup`, `recentContextLookup`, and how answers merge |
@@ -162,6 +168,7 @@ anything.
 | [Settings panels](/extensions/hooks/settings/) | `settingsPanel`, placement, field types, reading and writing settings |
 | [Forms](/extensions/hooks/forms/) | The form schema shared by dialogs and settings |
 | [Templates](/extensions/hooks/templates/) | Liquid templates, their vocabulary and filters |
+| [Themes](/extensions/hooks/themes/) | `themes`: theme documents, color values, tokens |
 | [Guidelines](/extensions/shipping/guidelines/) | What operators expect of every extension, and of an activity, a contest, an award checklist and a dashboard panel |
 | [Packaging](/extensions/shipping/packaging/) | The `.h2kext` format, building, keys, the packer, API levels |
 | [Publishing](/extensions/shipping/publishing/) | The catalog: tokens, channels, review, screenshots, what the app does after |
@@ -172,7 +179,7 @@ anything.
 
 Nine worked samples ship inside `@ham2k/extension-sdk`, under `samples/`
 once it is installed, and in the repository under
-[`extensions/samples`](https://github.com/ham2k/halo/blob/main/extensions/samples): the smallest panel, a
+[`extensions/samples`](https://github.com/ham2k/halo/tree/main/extensions/samples): the smallest panel, a
 lookup behind an account, an award program, a contest, a chasing program, an
 HTML panel, every scene control, an assistant and an integration. Each builds, each packs,
 and the header comment in each `src/index.ts` says what it leaves out.
@@ -188,10 +195,10 @@ it.
 The extension API is a number. Each level adds calls, hook methods or
 manifest fields, and a bundle declares in its manifest the lowest level that
 has what it uses, so every app that can run it is offered it. The SDK and the
-tools follow the same numbering: SDK 1.33 describes API 33 and exports it as
+tools follow the same numbering: SDK 1.36 describes API 36 and exports it as
 `API_VERSION`. [Packaging](/extensions/shipping/packaging/#api-levels) lists what each level
 added.
 
 The docs shipped inside the SDK describe the version installed beside them.
-The copy on [catalog.ham2k.net](https://catalog.ham2k.net/docs) describes
-the latest.
+The pages on this site describe the version named in
+[What’s new](/extensions/whats-new/).

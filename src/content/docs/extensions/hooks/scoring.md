@@ -70,7 +70,11 @@ registerHook("scoring", {
   callsign being typed. A draft with no time of its own reaches you stamped
   with the current time, so a day-bucketed rule judges it as of now. The
   harness replays the contacts logged since the last checkpoint onto a view
-  of it and scores the candidate against the result.
+  of it and scores the candidate against the result. A candidate that states
+  its time (a contact being edited, a late one entered with a manual time)
+  is scored under the segment that time falls in, as the batch pass scores
+  it once saved, and a scorer scoped to reference types gets no call for one
+  timed in a segment that carries none of them.
 - **`incomplete` holds a contact back until it has what your rules need.**
   Name the entry-row fields still missing, by key: one of your own
   controls' keys (`"arrl-ss/theirSerial"`), or the app's `"state"`,
@@ -125,7 +129,9 @@ prior contact displaces nothing. So:
 - **Emit `dupe` whenever your dupe test ran**, `dupe: false` included; that
   is what tells the app you have ruled. Rule only on what you have seen: a
   scorer folds only the segments it runs for, so stay silent about a station
-  absent from your history.
+  absent from your history, unless your rule holds whatever those segments
+  contain: `activityScorer` clears a first contact from a reference, since a
+  segment it did not run for activated none of its references.
 - When your verdict means "worked before, and this one counts anyway", say
   it in one of those notice keys rather than inventing a spelling, or the
   app's `duplicate` stands beside your credit on the one row that can show
@@ -171,6 +177,15 @@ registerHook("scoring", {
 | `activates` | `'daily'` (the default), a reference is activated per UTC day; `'once'`, the count accrues across the operation |
 | `refNoun`, `refNounPlural`, `p2pLabel` | The program's own words ("park", "summit", "P2P"), as strings or functions of `ctx` for translation |
 
+A repeat is judged per reference being activated, against the contacts made
+from that reference: after a `break` that moves the operation to another
+reference, a station worked at the last one is a fresh contact, and a
+reference that stays on the operation across the break is not credited for it
+twice. The contact is a duplicate only when every reference being activated
+calls it one, and the first contact with a station from a reference carries
+`dupe: false`, so the app's call-band-mode rule does not strike a station
+worked earlier from somewhere else.
+
 `k2hrc-llota` in the SDK's samples registers one beside the factory's hooks;
 `k2hrc-cqww` is a contest written out in full.
 
@@ -189,9 +204,9 @@ registerHook("chasing", {
   hook: {
     program: { label: "LLOTA", icon: "waves", version: 1, editions: "lifetime", refLabel: "lake" },
     claimsForQsos({ qsos }, ctx) { /* { [uuid]: QsoClaim[] } */ },
-    holdersFor({ station }, ctx) { /* string[] */ },
+    holdersFor({ station, settings }, ctx) { /* string[] */ },
     summarizeClaims({ holder, edition, slots }, ctx) { /* { [key]: ClaimsTally } */ },
-    importClaims({ importer, file, station }, ctx) { /* { claims: ImportedClaim[], skipped? } */ },   // optional
+    importClaims({ importer, file, station, settings }, ctx) { /* { claims: ImportedClaim[], skipped? } */ },   // optional
   },
 })
 // QsoClaim: { holder, ref, band: string | null, mode: string | null, level: 'worked' | 'confirmed' | 'verified', edition?, by?, label?, guess? }
@@ -211,7 +226,11 @@ registerHook("chasing", {
   words. `supersedes` names the scoring notices your verdicts stand in for
   (DXCC: `newDXCC`). `icon` and `color` mark a spot your verdict alerts for.
   `imports` lists the importers `importClaims` accepts, each
-  `{ key, label, extensions }`.
+  `{ key, label, extensions }`. `settings` (API 33) lists what the operator
+  gives the program on its goal's row in the Chasing sheet, each
+  `{ key, label, kind: 'grid', required? }`, a pill there that is red while
+  a `required` one is empty; `settingLabels` under `translations` words
+  them in another language.
 - **`claimsForQsos`** answers every contact in the batch, by `uuid`, with
   the slots it fills. A caller asking about something that is not a stored
   contact (a spot, the call being typed) gives it a `uuid` of its own, and a
@@ -231,9 +250,18 @@ registerHook("chasing", {
   nothing else of the guess, which would have a program claim a place no
   one reported.
 - **`holdersFor`** lists the holders a station claims as, the opaque strings
-  you put on claims, so the app knows whose checklist to show: the first, in
-  the current edition. `station` carries its call and, when it has one, its
-  place, as a contact's `our` does. An `annual` program names its editions
+  you put on claims, so the app knows whose checklists to show, in the
+  current edition: it reads them as one, each slot at the best level any of
+  them holds, named for the first. `station` carries its call and, when it has one, its
+  place, as a contact's `our` does. `settings` holds what the operator set
+  for `program.settings`, by key, when they set any (WAS: `{ qthGrid:
+  'FN21' }`, keeping the checklist for that place, and the contacts logged
+  with no place, wherever they chase from). When it does, the app judges a
+  spot or the call being typed against the holders you answer, not the
+  holder its claims name, since those are the checklists the operator is
+  chasing; an empty answer then says the station chases nothing (WAS more
+  than 50 miles from the QTH grid), and no spot or typed call gets a
+  verdict. An `annual` program names its editions
   by UTC year (`'2026'`); an `event` program's checklist has no current
   edition to show.
 - **`summarizeClaims`** reads one holder's filled slots
@@ -242,14 +270,20 @@ registerHook("chasing", {
   one line, its `label` and `summary`, with its `longSummary` markdown
   beneath it.
 - **`importClaims`** reads one file (`{ name, text }`) the operator picked or
-  dropped, for the station they chase as (`station`, as `holdersFor` gets
-  it), and answers the claims it makes, each a `QsoClaim` plus `at` (epoch
+  dropped, for the station they chase as (`station` and `settings`, as
+  `holdersFor` gets them), and answers the claims it makes, each a `QsoClaim` plus `at` (epoch
   millis) if the file says when, and `skipped`, the records it could not
   read. Each claim is kept in the log as a claim record and synced with it,
   and `claimsForQsos` is never asked about one. The file is the whole of its
   importer's records: importing the same kind of file again replaces every
   claim the last one gave, and a file answered with no claims replaces
   nothing.
+
+To show a program's progress yourself, in a panel or a command's answer,
+read the checklist the app keeps with
+[`ctx.getChecklist`](/extensions/basics/host/#the-hook-context) (API 35) rather than asking
+every contact in the log what it claims on each render; where that answers
+`null`, the app keeps none to read, and the log is the way.
 
 A contact with any malformed claim is left out of the answer, keeping the
 claims it already holds. The packer refuses a `chasing` hook under `api` 9,

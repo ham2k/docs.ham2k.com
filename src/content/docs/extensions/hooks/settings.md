@@ -87,7 +87,9 @@ registration), an account's `kvKey` and an assistant's `key`, and keeps every pa
 under its owning extension. A `dataFile` key may also continue with `-`
 (`w7abc-lakes-all`), except into the key of another extension the operator
 has installed, and holds only lowercase letters, digits, `-` and `_`. Every
-key is a string; anything else is refused at registration.
+key is a string; anything else is refused at registration. A hook in any
+other category is held to your key too, continued with `-` or `_`
+([How hooks work](/extensions/hooks/how-hooks-work/)).
 
 ## Tier 1: `SimpleSettingsPanel`
 
@@ -194,7 +196,10 @@ It renders as one row summarizing the items by `itemTitle` (templated as
 where every change commits at once and *Done* closes; editing an item opens
 the same renderer scoped to `itemFields`, with *Delete* in its footer behind
 a confirmation. Saving merges what was edited into the item, so keys it has
-no field for are kept. `itemSwitch` names an on/off key in each item shown
+no field for are kept. A `${key}` naming one of `itemFields` with inline
+`options` (a select, a radio) reads the label of the option its value
+matches (API 36), so an item can keep a key and be titled in the operator's
+language; an older app shows the key. `itemSwitch` names an on/off key in each item shown
 as a switch on its row (leave it out of `itemFields`; absent reads as on);
 `orderable` allows drag-to-reorder; `inline: true` renders the rows directly
 in the form. Once a change to the list is saved, a dynamic panel shows it as
@@ -285,11 +290,12 @@ the extra property without a cast.
 ## Reading and writing settings
 
 - `host.getSettings()` answers the whole read view: the app's resolved core
-  values and every extension's own group under `extensions`, keyed
-  `extension_<key>`. Settings are not secrets, and reading is unrestricted;
-  credentials are absent by design.
+  values and your extension's groups under `extensions`, keyed
+  `extension_<key>`. Settings are not secrets, and the app's are every
+  extension's to read; credentials are absent by design.
 - `host.setSettings({ key: value })` writes into your own group only. Core
-  settings and other extensions' groups are read-only.
+  settings are read-only, and another extension's groups are neither read
+  nor written.
 
 A Tier 1 panel's fields show in its own group, `extension_<panelKey>`, so a
 hook reads them back through `getSettings()`. A field the operator has not

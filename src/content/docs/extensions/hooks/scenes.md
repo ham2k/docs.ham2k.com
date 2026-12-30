@@ -44,6 +44,7 @@ that must reach an app older than API 5 keeps that name and the lower level.
 | 26 | the map's `globe` projection, its `depth` and `atmosphere` |
 | 28 | the map's `dwell`, and its `dwell` and `dwellEnd` gestures; the band scope's `secondary` |
 | 31 | an event answer's `openUrl`, a page opened in the browser, and an event's `modifiers`; a band scope's `scope` |
+| 35 | up to 1024 layers, and 1024 of the band scope's `layers`; an annotation's `strikethrough`; an address by role ([Addressing by role](/extensions/hooks/radio/#addressing-by-role)) wherever a scene names a radio, a rotator or an antenna switch by id; an event answer's `close`; the rich text control (`richText`) and an event's `layer` naming its run |
 
 A bundle declares the highest level it uses; an app speaking less refuses it
 at install rather than showing the panel as an unknown kind.
@@ -56,12 +57,12 @@ at install rather than showing the panel as an unknown kind.
 | `width`, `height` | The artwork's viewBox in scene units. Size it to `environment.width`/`height` and a scene unit is a logical pixel |
 | `values` | `{ name: number }`: what bindings, numeric text and numeric controls read. At most 256 |
 | `strings` | `{ name: string }`: what text fields and choices hold. At most 256, each up to 4,096 characters. A name is in `values` or `strings`, never both |
-| `layers` | Painted in order, each over the ones before: `svg` artwork, `text`, or an `icon`. At most 512 (128 before API 12), and 1,048,576 characters of artwork and text in all. A layer's `svg` is self-contained vector artwork, no `<image>`, `<script>` or `<foreignObject>`, no entity declarations, at most 16,384 elements nested at most 32 deep |
+| `layers` | Painted in order, each over the ones before: `svg` artwork, `text`, or an `icon`. At most 1024 (128 before API 12, 512 before API 35), and 1,048,576 characters of artwork and text in all. A layer's `svg` is self-contained vector artwork, no `<image>`, `<script>` or `<foreignObject>`, no entity declarations, at most 16,384 elements nested at most 32 deep |
 | `controls` | At most 256 (64 before API 12). Drawn or native; below |
 | `layout` | Optional. Where rect-less native controls, cells and the artwork go; omitted, the artwork fills the pane |
 | `cells` | Optional, `[{ id, width, height }]` (API 23): pieces drawn at their own size, below. At most 256. Each needs a `layout` to place it |
 | `scroll` | Optional, `{ axis?, value, event? }` (API 12): a scene longer than its pane along `axis` (`y` by default), scrolled natively by wheel, trackpad and drag (a drag begun on a button included) with no call to the extension. It fills the pane across and runs on past it. The position in scene units is written to the scene value `value`; a render that changes that value moves the view, one that leaves it alone leaves the operator's scroll alone. `event` is sent as a `commit`, the position as `value`, once a scroll comes to rest. Layers and controls with `fixed: true` stay put over the pane, in pane coordinates; a drag along the scroll on a slider or knob that scrolls with the content is the scroll's, so make one that must be dragged `fixed`. Not with `layout` |
-| `radio` | Optional, `{ node? }` (API 7): the app feeds that radio's live readings into the reserved `radio.*` values. `node` is an id from `listRadios`; omitted, the logging radio |
+| `radio` | Optional, `{ node? }` (API 7): the app feeds that radio's live readings into the reserved `radio.*` values. `node` is an id from `listRadios`, or from API 35 an [address by role](/extensions/hooks/radio/#addressing-by-role); omitted, the logging radio |
 | `sources` | Optional (API 23): radios, rotators and antenna switches fed live under names of the scene's own; [Named sources](#named-sources) |
 
 Every rule here is checked when the scene arrives, and a scene that breaks
@@ -148,6 +149,7 @@ and never reaches the extension. `value` names what it shows and sets.
 | `bandScope` | | `commit` with the frequency clicked, where the scene hears its tunes; `activate` from an annotation or a layer; `change` and `commit` for a zoom, pan, split or level drag it hears | below |
 | `rotatorMap` | | `commit` with the bearing clicked, where the scene hears its turns; `activate` from a decoration; `commit` for a zoom or pan | below |
 | `map` | | `commit` with the place clicked; `activate` from a marker, a line or a circle; `commit` for a zoom, a pan or a reset | API 25; below |
+| `richText` | | `activate` from a run | `runs`, `followEnd`, `style` (the typography role every run starts from); API 35; [below](#rich-text) |
 | `zoom` | | `commit` with the factor, on release | `min`, `max` (the factors allowed); needs `event`; only with `scroll`; API 12; below |
 
 The three drawn kinds are invisible hit areas over artwork you paint; the
@@ -349,7 +351,7 @@ event: {
   value?: number                    // for a control bound to `values`
   text?: string                     // for a control bound to `strings`
   annotation?: string               // a band scope annotation's id
-  layer?: string                    // a band scope layer's id; API 17; a rotator map decoration's; API 23
+  layer?: string                    // a band scope layer's id; API 17; a rotator map decoration's; API 23; a rich text run's; API 35
   gesture?: "zoom" | "pan" | "split" | "floor" | "range" | "speed"  // a band scope gesture; API 17; a rotator map's zoom or pan; API 23
   at?: {                            // where a band scope annotation or layer was clicked; API 17
     x: number, y: number            // pixels in the control, the ones a layer's `px` measures
@@ -372,7 +374,11 @@ It answers `{ values, strings? }`, a patch of names already in the scene, and
 may carry the placement's own `config` (API 23, [Panels](/extensions/hooks/panels/#answering-with-config)) and a
 `patch` to the scene (API 25, [Changing a scene in place](#changing-a-scene-in-place)), shown
 at once, ahead of the render that follows. An answer may also name a page
-for the browser, `openUrl` (API 31), still with its `values`. It must be
+for the browser, `openUrl` (API 31), still with its `values`, and
+`close: true` (API 35), which closes the pane
+[`host.showPanel`](/extensions/basics/host/#hostshowpanel-panel-title-) opened once the rest
+of the answer is kept, with no render after it; a placed pane ignores it. A
+page must be
 an `http` or `https` address: any other fails the answer, changing nothing,
 and so does a page nothing on the device opens. Only the answer to a click
 opens one, since the operator's action is what asks for it: an answer to an
@@ -385,7 +391,9 @@ newest of a control's queued changes, ignores an answer to an event a newer
 one has superseded, and requests a render after each. A text field's typing
 is sent before any action, and an action queued behind a value the extension
 refused is not sent. A control shows its pending value until the outcome is
-known. An `onEvent` that cannot read its panel's config is refused rather
+known. In [kiosk mode](/extensions/hooks/commands/#in-kiosk-mode) no page opens: the rest of
+the answer still counts, and the app tells the visitor. An `onEvent` that
+cannot read its panel's config is refused rather
 than run with an empty one, since a config is where a panel keeps which
 radio it commands; the app allows an event about ten seconds in all, config
 and hook together.
@@ -462,8 +470,9 @@ for again a minute later while the scene still shows it; any other failure
 stands. The app keeps the pictures it has shown a while, so give a picture
 that changes a new address: the one before stays in its place until the new
 one has arrived, and nothing shows there if the new one cannot be had (a
-map's image is matched by its `id`). Extensions the app has built in, and bundles
-served by `h2kext-dev`, have no `assets/` at runtime.
+map's image is matched by its `id`). Extensions the app has built in, bundles
+served by `h2kext-dev` and extensions running from a linked folder have no
+`assets/` at runtime.
 
 ## Changing a scene in place
 
@@ -512,10 +521,18 @@ Scene-capable hosts supply `args.environment` on render and event calls:
 - `width`, `height` and `safeInsets` describe the pane in logical pixels,
   with the app's font scale already applied. Do not multiply coordinates by
   a font-scale preference or `devicePixelRatio`.
-- `brightness` is `light` or `dark`, system theme changes included; `colors`
-  holds `surface`, `surfaceContainer`, `onSurface`, `onSurfaceVariant`,
-  `accent`, `primary`, `onPrimary`, `secondary`, `outline`, `outlineVariant`,
-  `error` and `onError` as `#RRGGBB`.
+- `brightness` is `light` or `dark`, system theme changes included, and
+  `theme` (API 34) the key of the theme the pane draws in. `colors` holds
+  that theme's colors by name: `surface`, `surfaceContainer`, `onSurface`,
+  `onSurfaceVariant`, `accent`, `primary`, `onPrimary`, `secondary`,
+  `outline`, `outlineVariant`, `error` and `onError`, and from API 34 every
+  [token](/extensions/hooks/themes/#tokens) a theme sets beside them (`band.20m`,
+  `tone.good`, `list.rowSelected`). Those twelve are always `#RRGGBB`, a
+  translucent one as it looks over `surface`; every other is `#RRGGBB`, or
+  `#AARRGGBB` for a translucent one. A name stands for the color it is
+  told as. `surfaceContainer` is a step off `surface`, for a box that
+  stands apart from the pane. `outlineVariant` is a hairline for `surface`
+  and may not show on `surfaceContainer`: draw a line there in `outline`.
 - `typography` holds the `body`, `label`, `title`, `display` and `mono`
   roles, each with `fontFamily` (null for a platform default), fallbacks,
   `fontSize`, `scaledFontSize`, `fontWeight`, `lineHeight` and
@@ -525,6 +542,15 @@ Scene-capable hosts supply `args.environment` on render and event calls:
 - `locale`, `textDirection`, `devicePixelRatio`, `reducedMotion` and
   `highContrast`. Font names refer to the app's fonts; they are not URLs or
   permission to load remote fonts.
+
+**A name is a color** (API 34). Wherever a scene takes a color, a name from
+`colors` stands for the theme's color for it: `"color": "band.20m"`,
+`"background": "surfaceContainer"`. The app reads it in the theme of the
+pane, so a scene written in names follows the theme, in a pane with a theme
+of its own too, and needs no colors computed from the environment. An app
+before API 34 reads a name only in a grid's `style`, and only the twelve
+listed above; a name anywhere else makes it refuse the scene.
+`environment.theme` is present on an app that reads them.
 
 A scene panel is re-rendered through the usual throttle when the
 environment changes, even with no triggers declared; hidden panels catch up
@@ -546,8 +572,9 @@ API 17 its kind is `spectrum` and its spectrum `pan`, names it still reads the
 same. It needs `requiresRadioRead`; without it, or on a host or radio without
 a scope, the control says why instead. Placed like a native control, it takes:
 
-- `radio` (an id from `listRadios`, or the name of one of the scene's radio
-  [sources](#named-sources); omitted, the designated radio),
+- `radio` (an id from `listRadios`, from API 35 an
+  [address by role](/extensions/hooks/radio/#addressing-by-role) such as `set:B`, or the name of
+  one of the scene's radio [sources](#named-sources); omitted, the designated radio),
   `scope` (API 31: an SDR's id, or a FlexRadio's scope, as the `$core.scopes`
   system list gives them, to draw the radio through instead of the scope it
   has; the SDR, or a muted slice of the Flex's, follows the radio's dial while
@@ -574,7 +601,7 @@ a scope, the control says why instead. Placed like a native control, it takes:
   radio's scale, so a level drag that brightens the spectrum brightens the
   waterfall too. A change of the waterfall's window or colors redraws its
   whole history, not only the rows still to come.
-- Colors (`#RRGGBB` or `#AARRGGBB`): `palette` or `waterfallColors`,
+- Colors (`#RRGGBB`, `#AARRGGBB` or [a name](#the-render-environment)): `palette` or `waterfallColors`,
   `traceColor`/`traceWidth`, `fillColor`/`fillColorBottom`,
   `backgroundColor`, `gridColor`/`gridDashed`, `waterfallGridColor`.
 - The trace (API 17): `traceColors` and `fillColors`, 2 to 8 stops lowest
@@ -719,7 +746,9 @@ a scope, the control says why instead. Placed like a native control, it takes:
   stands it that far above the noise on any radio, once the app has
   estimated it, and an app without `y` measures from the edge. With
   `borderEdges: "near"` its border is only the edge facing that one, an
-  underline on the spectrum. With `baseline` (API 22) its box runs from the
+  underline on the spectrum. With `strikethrough` (API 35) a line runs
+  through its text in the text's color, as through a worked station's call;
+  an app without it draws the text plain. With `baseline` (API 22) its box runs from the
   tops of the capitals to the baseline rather than over the whole line, so
   `align` and `offset` place those, descenders hanging past it. With
   `stretch` (API 22, `{ from, to }` in Hz from its frequency, a passband) the
@@ -744,7 +773,7 @@ a scope, the control says why instead. Placed like a native control, it takes:
   line or the box, over any annotation it would overlap, which waits
   meanwhile. A click on the line opens it first where nothing hovered (a
   touch), and is a click on the annotation once it is open.
-- `layers` (API 17): up to 512 (128 before API 20) rectangles, lines, text and artwork placed by
+- `layers` (API 17): up to 1024 (128 before API 20, 512 before API 35) rectangles, lines, text and artwork placed by
   frequency, drawn over the picture under the annotations and moving with
   every zoom, pan and glide. Each has an `id` and a `kind` — `rect`, `line`,
   `text` or `svg` — and corners `x`, `y` and `x2`, `y2`: a rect or an svg
@@ -811,7 +840,8 @@ a scope, the control says why instead. Placed like a native control, it takes:
     it, up and right are higher. Each then goes as `tune` or `pan` says:
     natively, as the extension's event, or nowhere where it is `off`.
   - `tune` is a click, a scroll that tunes, or a drag of the tuned
-    frequency's line (or within a finger's width of it); in a scene that
+    frequency's line (or within a finger's width of it) on a part `center`
+    draws it on, a drag elsewhere panning; in a scene that
     scrolls, a trackpad swipe along its axis scrolls it, while a mouse wheel
     over the band scope still does what `scroll` says.
     Native, the app draws the dial where the
@@ -897,8 +927,12 @@ so instead. Turning the rotator from the map needs `requiresRadioWrite`;
 without it a click or a drag is the scene's event, where the control has
 one. Placed like a native control, it takes:
 
-- `rotator`, a rotator's id from `listEquipment`, or the name of a rotator
-  in the scene's `sources`; omitted, the station's first.
+- `rotator`, a rotator's id from `listEquipment`, from API 35 an
+  [address by role](/extensions/hooks/radio/#addressing-by-role) such as `tag:tower`, or the
+  name of a rotator in the scene's `sources`; omitted, the rotator turning
+  the antenna of the logging set the operator is in, where the operator has
+  said which antennas each rotator turns (none on an antenna no rotator
+  turns), and the station's first rotator where they have not.
 - `home`, `{ lat, lon }`, the map's center; omitted, the operation's
   location. With neither, the map says it has no place to center on and
   draws a bare compass, still true and still clickable.
@@ -1235,6 +1269,55 @@ them on a `reset`. A render that changes `home` or `zoom.initial` to
 anywhere else moves the view there, and a change of `projection` keeps the
 place in the view's middle; one that leaves them alone leaves the
 operator's view alone.
+
+## Rich text
+
+A `richText` control (API 35) shows `runs` of text, each in a style of its
+own, wrapped to the control's width: a decoder's copy with each callsign
+coloured by how sure it is, a log of what was heard. The control's `style`
+is the typography role they start from (`mono` for copied CW), and each run
+may add:
+
+| Field | |
+| --- | --- |
+| `text` | The text. `\n` breaks the line |
+| `color`, `background` | `#RRGGBB`, `#AARRGGBB` or a theme color's name; the background is drawn behind the run's glyphs |
+| `weight` | 100 to 900; `mono` is drawn from 100 to 700, so heavier is 700 |
+| `italic`, `underline`, `strikethrough` | `true` to set them |
+| `style` | The typography role the run is drawn in, in place of the control's: a `label` run among `mono` copy |
+| `width` | Draws the run as a box this many logical pixels wide, on one line: its `background` a pill filling the box, its text centred and cut short with an ellipsis past it. Runs of one `width` line up, whatever their text: a pill naming each station at the head of its copy |
+| `event` | Sent as the action, with `activate`, when the run is tapped |
+| `menu` | `[{ label, event }]`, up to 32, opened on a right-click or a long press, and on a tap when there is no `event`. Picking an item sends its event |
+| `id` | Sent as the event's `layer`, telling apart two runs that send the same event |
+
+```js
+{ id: "copy", kind: "richText", label: "Copy", style: "mono", followEnd: true,
+  runs: [
+    { text: "CQ TEST " },
+    { text: "9A1A", weight: 700, color: "primary", event: "call", id: "9A1A",
+      menu: [{ label: "Use as call", event: "call" }, { label: "Spot it", event: "spot" }] },
+    { text: " 5NN " },
+    { text: "ZG", weight: 700, color: "tertiary", event: "exchange", id: "ZG" },
+  ] }
+```
+
+- **It fills its height and scrolls what does not fit.** Given a rect, or a
+  `height` or `flex` in a layout, the text scrolls within it; an unflexed
+  child of a column with no `height` is as tall as its text and does not
+  scroll.
+- **`followEnd: true` keeps the newest text in view.** As a render adds
+  runs the control scrolls to the end, until the operator scrolls back from
+  it to read; scrolling to the end again follows again. Without it the
+  scroll stays where the operator left it.
+- **Every click is heard.** Clicks on runs are never folded together, as a
+  slider's movements are, so two calls clicked in quick succession arrive as
+  two events.
+- **A render lays out every run.** At most 2,000 runs, holding at most
+  20,000 characters together; past either the scene is refused. Keep what the
+  operator can scroll back to, not the whole session: a decoder's last few
+  hundred lines.
+- The control takes no `value` and no `event`: its runs carry the events. A
+  disabled one shows its text and sends nothing.
 
 ## Radio values
 

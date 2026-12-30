@@ -2,7 +2,7 @@
 title: 'Text and locale'
 description: 'Translating your strings, numbers and dates, what the engine lacks'
 sidebar:
-  order: 7
+  order: 9
 ---
 
 What an extension shows the operator should read in the operator's
@@ -31,6 +31,10 @@ export const LakeHandler = {
   },
 }
 ```
+
+Every extension translates through that one library, so parts of it are
+closed: `use()` refuses a post-processor, and `debug` and a logger module
+have no effect.
 
 `ctx.locale` is the app's active language (`en`, `es`, …). Resolve strings
 per call rather than once at activation: the operator can change the

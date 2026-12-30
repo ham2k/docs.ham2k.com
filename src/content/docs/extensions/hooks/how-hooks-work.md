@@ -29,9 +29,12 @@ defineExtension({
   reference handler. The type is `HookCategoryName`, so a misspelled
   category fails the typecheck rather than registering a hook nothing calls.
 - **`key`** defaults to your extension's key. Where you register several
-  hooks in one category, each key is your key or your key followed by `_`
-  and a suffix; the host refuses anything else, at registration and again on
-  the keys a settings hook's `getPanels` answers. The key is the hook's
+  hooks in one category, each key is your key followed by `-` or `_` and a
+  suffix: `w7abc-lakes-hunter`, `w7abc-lakes_spots`. A hook under any other
+  key is not registered, in any category, and neither is one whose key runs
+  into the key of another extension the operator has installed. A settings
+  panel, an account, an assistant and an integration continue with `_`
+  only ([Key namespacing](/extensions/hooks/settings/#key-namespacing)). The key is the hook's
   identity: it namespaces what the hook stores, it is what the app names
   when it reports an error, and for some categories it is how the app
   addresses the hook (a `cluster` hook is delivered lines under its key, a
@@ -143,6 +146,7 @@ log, and a write throws. Copy what you mean to change.
 | `command` | [Commands & templates](/extensions/hooks/commands/) | Text typed in the call field | every hook, first non-null answer wins |
 | `template` | [Commands & templates](/extensions/hooks/commands/) | Rendering a template on the app's behalf; the app's core registers it | one hook |
 | `keyerSets` | [Commands & templates](/extensions/hooks/commands/#keyersets) | CW and voice message sets the operator can pick for the keyer | every hook, as the extensions activate |
+| `themes` | [Themes](/extensions/hooks/themes/#themes) | Themes the operator can pick for the app's colors | every hook, as the extensions activate |
 | `panel` | [Panels](/extensions/hooks/panels/) | A pane in a view | your registration, per panel |
 | `assistant` | [Assistants](/extensions/hooks/assistants/) | Watching the operator's activity with nothing on screen | your registration, per assistant and open operation |
 | `integration` | [Integrations](/extensions/hooks/integrations/) | Sending an operation's contacts to a service or program outside the app, where the operator switched it on | your registration, per integration and open operation it is on in |

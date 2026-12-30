@@ -73,10 +73,11 @@ Return nothing. Everything an assistant says goes through the host:
 | Mark a stretch of a band | `host.bandAnnotations.put` | [Spots](/extensions/hooks/spots/#bandannotations) |
 | Mark, pick or hide spots | `host.spots.mark`, `host.spots.unmark` | [Spots](/extensions/hooks/spots/#spots) |
 | Add spots of its own | `host.spots.put`, with a `spots` hook | [Spots](/extensions/hooks/spots/#spots) |
-| Fill in or change the contact being logged | `host.updateDraft`, with `requiresDraftWrite` | [The host API](/extensions/basics/host/#hostupdatedraftpatch--replace-operationuuid-) |
+| Fill in or change the contact being logged | `host.updateDraft`, with `requiresDraftWrite` | [The host API](/extensions/basics/host/#hostupdatedraftpatch--replace-set-operationuuid-) |
 | Offer the calls the one being typed could be | `host.draftSuggestions`, with `requiresDraftWrite` | [The host API](/extensions/basics/host/#hostdraftsuggestions) |
 | Change a setting | `host.updateSetting`, with `requiresSettingsWrite` | [The host API](/extensions/basics/host/#hostupdatesetting-key-value-) |
 | Switch a layout, bring a panel to the front, lay out panes of its own | `host.layouts`, with `requiresLayoutControl` | [The host API](/extensions/basics/host/#hostlayouts) |
+| Change the colors of a view, a layout or a pane | `host.themes`, with `requiresThemeControl` | [The host API](/extensions/basics/host/#hostthemes) |
 | Tune or set the radio | `host.setRadio` | [Radio control](/extensions/hooks/radio/) |
 | Pick an antenna, turn a rotator | `host.setAntenna`, `host.setRotator` | [Radio control](/extensions/hooks/radio/#antenna-switches-and-rotators) |
 | Show a running summary | a `panel` registered beside it | [Panels](/extensions/hooks/panels/) |

@@ -44,20 +44,31 @@ never arbitrary state:
 
 | Action | Does | Needs |
 | --- | --- | --- |
-| `setVfo`, `setPower`, `swapRadios` | tunes the radio, sets its power, trades SO2R's Radio A and Radio B (frequency, mode, Run or S&P, each set's entry, and on two slices of one radio their antennas) | `setPower`, `swapRadios`: `requiresRadioWrite` |
-| `updateQso`, `addQso` | changes the draft contact, adds a record to the log (an event row, `band: 'event'`, is how a note lands on the timeline); a contact `addQso` adds records your extension as where it came from, in place of any `history` it carries, and `updateQso` cannot set `history` | |
-| `updateOperation`, `markSegment` | changes the operation, marks a break | |
+| `setVfo`, `setPower`, `swapRadios`, `setAntenna` | tunes the radio, sets its power, trades SO2R's Radio A and Radio B (frequency, mode, Run or S&P, each set's entry, and on two slices of one radio their antennas); `setAntenna` (API 35) is `{ side?: 'tx' \| 'rx', name?, step?: 'next' \| 'prev' }`, the antenna of the set the operator is in among those its wiring reaches on its band: the one named most like `name`, the next or previous one, or with neither the app's picker, answered by the app with what it picked | `requiresRadioWrite` |
+| `updateQso`, `addQso` | changes the draft contact, adds a record to the log (an event row, `band: 'event'`, is how a note lands on the timeline); a contact `addQso` adds records your extension as where it came from, in place of any `history` it carries, and `updateQso` cannot set `history` | `updateQso`: `requiresDraftWrite`; `addQso`: `requiresLogWrite`, except to add a `note` or `todo` event row |
+| `updateOperation`, `markSegment` | changes the operation, marks a break | `requiresLogWrite` |
 | `setCallField`, `findInLog`, `navigate`, `openSettings` | moves the operator somewhere; `findInLog` with `focus: false` (API 33) opens the Find bar and leaves the keyboard where it is | |
-| `sendSpots`, `autoRespot`, `syncAll`, `setTime` | the app's own actions; `sendSpots` with a `source` posts only to the spot sources whose hook key carries that word (`pota` for `ham2k-pota`), the app's preview names them, and a word no source carries is refused; with `target: 'call'` and a `call` (API 33) it spots the contact being typed under that call, at its frequency and mode | |
-| `updateSetting`, `updateSettings`, `toggleExperiment`, `setEnterSends`, `setOpStyle`, `setKeyerSpeed`, `showKeyer` | changes the app's own settings; `setOpStyle` (API 19) is `{ opStyle: 'run' \| 'normal' }`, the operating style of the set the operator is in, refused while the operator never tracks styles | `requiresSettingsWrite` |
+| `showPanel`, `showFullSize` | (API 35) opens one of your own panels over the view in front, as `{ panel, title? }`, or shows the placement of one that the view in front shows full size, as `{ panel }`, `panel` being its descriptor's `key`, as [`host.showPanel`](/extensions/basics/host/#hostshowpanel-panel-title-) and [`host.showFullSize`](/extensions/basics/host/#hostshowfullsizeinstanceid-show) do; the command bar says so when it cannot | |
+| `sendSpots`, `autoRespot`, `syncAll`, `setTime` | the app's own actions; `sendSpots` with a `source` posts only to the spot sources whose hook key carries that word (`pota` for `ham2k-pota`), the app's preview names them, and a word no source carries is refused; with `target: 'call'` and a `call` (API 33) it spots the contact being typed under that call, at its frequency and mode | `sendSpots`, `autoRespot`: `requiresClusterSpot`; `setTime`: `requiresDraftWrite` |
+| `joinSharedOperation` | (API 33) joins the shared operation a join code names, as `{ code }`, and answers with how it went | the app's own extensions |
+| `updateSetting`, `updateSettings`, `toggleExperiment`, `setEnterSends`, `setOpStyle`, `setKeyerSpeed`, `showKeyer`, `setAudioMuted` | changes the app's own settings; `setOpStyle` (API 19) is `{ opStyle: 'run' \| 'normal' }`, the operating style of the set the operator is in, refused while the operator never tracks styles; `setAudioMuted` (API 35) is `{ muted?: boolean }`, every radio heard through the computer muted or back on, turned the other way when `muted` is left out, answered by the app with what it did | `requiresSettingsWrite` |
 
 A command carrying an action its extension may not run is refused before it
-runs, and the command bar says so. The developer actions (`dev…`,
-`reloadDataFiles`) and the app's own upkeep (`updateDataFiles`, `updateApp`,
-`updateExtensions`) run only for the app's own extensions.
+runs, and the command bar says so. The grants are the
+[manifest's](/extensions/basics/manifest/#capabilities), shown to the operator at install. An
+action this table does not list runs only for the app's own extensions: the
+developer's (`dev…`, `reloadDataFiles`) and the app's own upkeep
+(`updateDataFiles`, `updateApp`, `updateExtensions`).
 
 **Rules of the field:**
 
+- **A callsign is a contact.** Enter logs it, so the app passes over your
+  answer to text that is one, or holds one beside others (`W1AW`, `W1A?`,
+  `W1AW,K1ABC`, `W1AW//K1`), and over a later answer to it. Match a word no
+  callsign looks like, or take what looks like one as a parameter
+  (`SAT AO91`). A note key is still yours to match, on its own (`//W1AW`) or
+  as the call under the cursor in a stack: Enter on `K1ABC//W1AW` asks you
+  about `//W1AW`, and takes one `setCallField` for an answer.
 - **Recognized but cannot run here** answers `{ error: "…" }`, never a
   silent null and never a pretend success: an operation-scoped command typed
   into the home screen's search, where no operation is open. The app shows
@@ -119,6 +130,24 @@ matches come back `ambiguous` with `candidates`, and a setting that wants
 its own form comes back `simple: false`; both are for `openSettings` rather
 than `updateSetting`. [The host API](/extensions/basics/host/#hostsearchsettings-args-kind-)
 has every field.
+
+### In kiosk mode
+
+An operator can lock the app to one operation and leave the device out for
+the public. Only the commands their extension vouches for work there:
+
+```ts
+registerHook("command", { hook: LakeCommand, kiosk: true })
+```
+
+`kiosk` (API 36) covers every command the hook answers, so opt in a hook
+whose commands are all safe in a stranger's hands, and register the others as
+a second hook. The app neither lists nor runs a command that has not opted
+in, and never calls its hook with `execute`. It also refuses an action that
+leaves the operation or changes the app, whichever hook carries it:
+`navigate`, `openSettings`, `toggleExperiment`, `markSegment`, `syncAll` and
+the app's own upkeep. When the operator lets visitors look but not log, no
+extension's commands run except the app's own `FIND` and `THEME`.
 
 ### `catalog`
 
