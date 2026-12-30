@@ -191,3 +191,8 @@ the language's folder. The Spanish version of
 
 Pages without a translation are shown in English with a notice, so a language
 can be translated a page at a time.
+
+## License
+
+This repository uses the [Apache License 2.0](LICENSE), and what you contribute is
+shared under it too.

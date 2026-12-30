@@ -27,6 +27,14 @@ npm run preview    # serves dist/
 `npm run check` type-checks the config and components and validates every
 page's frontmatter.
 
+## How it is published
+
+Cloudflare Pages builds and publishes every push to `main` at
+[docs.ham2k.com](https://docs.ham2k.com), and gives every other branch and pull
+request a preview of its own. The project is `docs-ham2k-com` in the Ham2K account. It
+runs the same check and build as above, after fetching the full git history, which the
+"Last updated" dates come from. If either fails, the site stays as it was.
+
 ## How it is laid out
 
 ```
@@ -77,5 +85,10 @@ folder. Pages inside a section need no registration.
    English file names and folders.
 
 Starlight's own interface text (search, "Edit page", and so on) already comes
-in most languages. The few phrases we word
-our own way are in `src/content/i18n/<code>.json`.
+in most languages. The few phrases we word our own way are in
+`src/content/i18n/<code>.json`.
+
+## License
+
+The documentation and the code of this site are available under the
+[Apache License 2.0](LICENSE).
