@@ -44,7 +44,6 @@ There's also a screen with a switch for each experiment, at **Settings › Devel
 | Operation Lifecycle | `EXP CYCLE` | Lets you start, pause and finish an operation, and shows its state where the main logging row is. |
 | Control Boards | `EXP BOARDS` | A Control Board panel that you can place in a layout, with buttons and meters that you lay out in its settings. |
 | Import Vault | `EXP VAULT` | Stores each ADIF file you import, and brings in only what changed when you import the file again. |
-| Keyboard Shortcuts | `EXP KB` | Lets you change the keys for the app's commands, give a key to a command you'd otherwise type, and import or export your choices as files. See [Choosing your own keys](/logger/logging/keyboard/#choosing-your-own-keys). |
 | Themes | `EXP THEMES` | Lets you pick a color theme in **Settings**, and import or export one as a file. |
 
 Some experiments have other names as well: `EXP PEERS` for Peer Devices, `EXP DASHBOARDS` for Named Layouts, and `EXP LIFECYCLE` for Operation Lifecycle.

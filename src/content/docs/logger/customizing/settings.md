@@ -107,7 +107,7 @@ Every extension has a switch here to turn it on or off, and there are new ones t
 
 ## Keyboard Shortcuts
 
-This screen is an [experimental feature](/logger/customizing/experiments/) for now. You can change the keys for the app's commands here, or give a key to a command you'd otherwise type: see [Choosing your own keys](/logger/logging/keyboard/#choosing-your-own-keys).
+You can change the keys for the app's commands here, or give a key to a command you'd otherwise type: see [Choosing your own keys](/logger/logging/keyboard/#choosing-your-own-keys).
 
 ## Settings added by extensions
 
