@@ -15,7 +15,7 @@ It's only in the desktop app. Phones and tablets don't have it.
 
 | Message | What to do |
 | --- | --- |
-| "This build of Ham2K Power Logger does not include the halo-mcp command." | This copy of the app doesn't carry the command, so you can't set up agent apps with it. |
+| "This build of Ham2K Power Logger does not include the halo-mcp command." | This copy of the app doesn't include the command, so you can't set up agent apps with it. |
 | "Ham2K Power Logger is running from a temporary location. Move it to your Applications folder and open it from there to set up an agent app." | On a Mac, the app is running from its disk image or from where you downloaded it. Quit it, move it to Applications, and open it from there. |
 | "Another program holds port 47380, or the system reserves it, so agent apps cannot connect." | Something else on the computer is using the port the Logger listens on. Close that program, then check again. Other editions of the Logger use the ports just above this one, and the message names the one in question. |
 | "Ham2K Power Logger could not listen on port 47380, so agent apps cannot connect. It keeps trying." | The Logger couldn't open its port. It retries on its own, and agent apps can connect once it succeeds. |
@@ -25,12 +25,12 @@ It's only in the desktop app. Phones and tablets don't have it.
 This usually means the Logger was waiting for your answer.
 
 1. Look at the Logger. If it's asking whether to allow the app, answer.
-2. If the question says the app stopped waiting, allow it anyway. The Logger keeps your approval.
+2. If the question says the app stopped waiting, allow it anyway. The Logger remembers your approval.
 3. In the agent app, reconnect the server or start a new session.
 
 If the Logger didn't ask you anything:
 
-- Make sure the Logger is running. The agent app can only reach it while it's open.
+- Make sure the Logger is running. The agent app can only connect to it while it's open.
 - Make sure the agent app is running the command the Logger gave you. If you've moved or reinstalled the Logger since, copy the command again from **Connected Apps** and replace the old one.
 - If you run more than one edition of the Logger, make sure the edition you set up is the one that's open.
 

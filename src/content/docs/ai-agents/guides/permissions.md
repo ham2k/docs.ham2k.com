@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-No agent app reaches Ham2K Power Logger until you approve it, and you choose how much it may do. This page is about that choice.
+No agent app gets access to Ham2K Power Logger until you approve it, and you choose how much it may do. This page is about that choice.
 
 ## Watch, or make changes
 
@@ -30,7 +30,7 @@ An agent that may make changes can type a callsign, a report and an exchange int
 
 ## Changing or removing an app
 
-Open **Settings**, **Application Preferences**, **Integrations**, **Connected Apps**. You'll see every app you've allowed, with what it may do. For each one you can choose:
+Open **Settings**, **Application Preferences**, **Integrations**, **Connected Apps**. The list has every app you've allowed, with what it may do. For each one you can choose:
 
 - **Watch only** or **Watch and make changes**: the new access applies from the app's next request. It doesn't need to reconnect.
 - **Remove**: the Logger disconnects the app at once and forgets it. If it connects again, the Logger asks you again as if it were new.
@@ -39,7 +39,7 @@ Open **Settings**, **Application Preferences**, **Integrations**, **Connected Ap
 
 Agents follow your operating through an assistant called **Agent apps**. Its switch is under **Settings**, **Application Preferences**, **Assistants**, and it's on to begin with.
 
-Turn it off and the Logger no longer tells agents when you log a contact, change something on the operation, or move the radio. They can still read the log and the radio when they ask.
+While it's off, the Logger doesn't tell agents when you log a contact, change something on the operation, or move the radio. They can still read the log and the radio when they ask.
 
 ## What approval protects you from
 
@@ -55,4 +55,4 @@ It doesn't do these:
 
 ## What the agent does with what it reads
 
-Whatever an agent reads from the Logger, such as callsigns, contacts and locations, becomes part of its conversation. From there, the agent app and the AI service behind it handle it, under their terms and not Ham2K's. If your log holds something you wouldn't paste into that agent yourself, don't connect it.
+Whatever an agent reads from the Logger, such as callsigns, contacts and locations, becomes part of its conversation. From there, the agent app and the AI service behind it handle it, under their terms and not Ham2K's. If your log has something you wouldn't paste into that agent yourself, don't connect it.

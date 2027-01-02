@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-An extension teaches Ham2K Power Logger something it doesn't do on its own: an activity program such as POTA, a contest, a callsign lookup, a source of spots, a panel for your layout, or a connection to another service. Much of what the Logger does comes from extensions, so you choose which ones you want. Each one runs in a sandbox: it has no access to your files, and it reaches only the network addresses you approved when you installed it.
+An extension adds something that Ham2K Power Logger doesn't do on its own: an activity program such as POTA, a contest, a callsign lookup, a source of spots, a panel for your layout, or a connection to another service. Much of what the Logger does comes from extensions, so you choose which ones you want. Each one runs in a sandbox: it has no access to your files, and it connects only to the network addresses you approved when you installed it.
 
 ## The extensions screen
 
@@ -21,7 +21,7 @@ Under the same headings, **Suggested** and **More available** list extensions fr
 
 ## What comes with the app
 
-The Logger arrives with these extensions on board. You don't need to download them, and you turn each one on or off like any other:
+The Logger comes with these extensions. They don't need a download, and you turn each one on or off like any other:
 
 - Activities: POTA, SOTA, WWFF and Custom Activity
 - Awards: DXCC and WAS
@@ -33,16 +33,16 @@ Everything else, including every contest, comes from the catalog.
 
 ## Installing an extension
 
-The Ham2K extension catalog is at [catalog.ham2k.net](https://catalog.ham2k.net). You can install from it in several ways, or from a file someone gave you. Each way ends at the same screen, which the next section describes.
+The Ham2K extension catalog is at [catalog.ham2k.net](https://catalog.ham2k.net). There are several ways to install from it, or from a file someone gave you. They all end at the same screen, which the next section describes.
 
 - **In the app.** Find the extension under **Suggested** or **More available**, or search for it, and select **Install**.
-- **From the catalog's website.** An extension's page has an install button that opens the Logger, and a download link for the file in case the button doesn't reach the app. On Linux, links from web pages don't reach the Logger, so use the download link.
+- **From the catalog's website.** An extension's page has an install button that opens the Logger, and a download link for the file in case the button doesn't open the app. On Linux, links from web pages don't work with the Logger, so use the download link.
 - **From a file.** Extension files end in `.h2kext`. Select the **Install from file…** button beside the search field and pick the file. You can also drag the file onto the Logger's window, or open it from your file manager.
 - **From a link.** Paste the address of an extension's catalog page, or an `https` address that ends in `.h2kext`, into **Search extensions**, then select **Install from link**.
 
 ## What the Logger asks before installing
 
-Every install opens a screen with the extension's name as its title. It shows the version, where the file came from when that isn't your own disk, and a list headed **This extension can contact**. The list is everything the extension can reach outside the app, for example:
+Every install opens a screen with the extension's name as its title. It shows the version, where the file came from when that isn't your own disk, and a list headed **This extension can contact**. The list is everything the extension can get to outside the app, for example:
 
 - web addresses, each one named
 - devices or programs on your local network
@@ -63,12 +63,12 @@ A warning at the top of this screen means the extension deserves a closer look. 
 
 ## Updating extensions
 
-At most once a day, the Logger asks the catalog whether your extensions have newer releases. It never installs one without asking. When there are updates:
+At most once a day, the Logger checks the catalog for newer releases of your extensions. It never installs one without asking. When there are updates:
 
 - the status bar shows **Extension updates**, with **Update all** and **More info**
 - the extensions screen lists them under **Pending Updates**, and marks each row **Update available**
 
-Select **Update** on a row to see the same screen as for an install, with what the new version asks for, even when that hasn't changed. **Update all** takes every pending update after one confirmation that names each of them.
+Select **Update** on a row to see the same screen as for an install, with what the new version asks for, even when that hasn't changed. **Update all** installs every pending update after one confirmation that names each of them.
 
 If an update comes from a different place than the copy you have, for example a file over a catalog install, the Logger asks whether the new copy may use the logins you saved for the old one. Select **Allow**, or **Remove them** to sign in again later.
 
@@ -78,7 +78,7 @@ The list in the app shows finished releases only. If you install an extension fr
 
 ## Turning off or removing an extension
 
-Turn an extension off with its switch. It stays installed and keeps its settings, and you can turn it on again at any time.
+Turn an extension off with its switch. It stays installed, with its settings, and you can turn it on again at any time.
 
 To remove one, open **Details** and select **Remove**. This removes the extension and its settings. It doesn't touch your logs.
 
@@ -97,4 +97,4 @@ If extensions you installed aren't on this device, the Logger shows **Some of yo
 
 ## Writing your own
 
-You write extensions in TypeScript, and anyone can publish one. The [Ham2K Extensions Technical Docs](/extensions/) explain how.
+Extensions are TypeScript programs, and anyone can write and publish one. The [Ham2K Extensions Technical Docs](/extensions/) explain how.

@@ -1,50 +1,50 @@
 ---
 title: CW and voice keying
-description: How to send CW messages and play voice memories from Ham2K Power Logger, write your own messages, and type CW live.
+description: How Ham2K Power Logger sends CW messages and plays voice memories, and how to set up messages of your own.
 sidebar:
   order: 2
 ---
 
-If your radio accepts keying over its CAT connection, Ham2K Power Logger sends CW for you: stored messages on the function keys, or whatever you type. In phone modes the same keys play voice memories. You need a connected radio or keyer for all of it, so start with [Radio control](/logger/station/radio-control/).
+Ham2K Power Logger can send CW through any radio that accepts keying over its CAT connection: stored messages on the function keys, or text as you type it. In phone modes the same keys play voice memories. All of it needs a connected radio or keyer, which [Radio control](/logger/station/radio-control/) covers.
 
 ## The keyer control
 
-When your station has something to key with, you'll see a **Keyer** control among the controls of the logging panel. In CW it shows the speed, such as `25 WPM`. In phone modes it reads **Voice**. In digital modes it's switched off.
+The **Keyer** control appears among the controls of the logging panel when the station has something to key with. In CW it shows the speed, such as `25 WPM`. In phone modes it reads **Voice**. In digital modes it's switched off.
 
-Open it and you'll find:
+Inside the control are:
 
-- a button for each message, with the label you gave it, or M1 to M8,
+- a button for each message, with its own label, or M1 to M8,
 - a keyboard button, **Type to send**,
 - the **Repeat Message 1** switch,
-- a button that opens **CW Keyer Messages** or **Phone Keyer Messages**, where you set everything up.
+- a button that opens **CW Keyer Messages** or **Phone Keyer Messages**, with all the settings.
 
-If you don't see the control, type `KEYER` in the call field. See [Commands](/logger/logging/commands/).
+If the control is missing, type `KEYER` in the call field to show it. See [Commands](/logger/logging/commands/).
 
 ![The Keyer control open, reading 22 WPM, with the message buttons CQ, 5NN and KI2D and the buttons to type, repeat and edit messages](./keying-control.png)
 
-## Send a message
+## Sending a message
 
-Press <kbd>F1</kbd> to <kbd>F8</kbd>, or select the message's button in the keyer control. You can also press <kbd>Option/Alt-1</kbd> to <kbd>Option/Alt-8</kbd> <other-keys><kbd>Option/Alt-1</kbd> to <kbd>Option/Alt-8</kbd></other-keys>.
+Press <kbd>F1</kbd> to <kbd>F8</kbd> to send one of the eight messages, or select its button in the **Keyer** control. <kbd>Option/Alt-1</kbd> to <kbd>Option/Alt-8</kbd> <other-keys><kbd>Option/Alt-1</kbd> to <kbd>Option/Alt-8</kbd></other-keys> work too.
 
-While a message goes out, you'll see its text in the logging panel, with what has gone out so far set apart and a progress bar under it. The progress is an estimate: the radio doesn't report it.
+While a message goes out, the logging panel shows its text, with what has gone out so far set apart and a progress bar under it. The progress is an estimate: the radio doesn't report it.
 
-To stop:
+To stop a message:
 
 - Press <kbd>Esc</kbd> to stop everything that's going out.
-- Select the message in the logging panel to stop it.
-- Type a callsign and the Logger stops message 1, on the idea that it's your CQ and somebody has answered. Other messages play to the end.
+- Select the message in the logging panel to stop only that one.
+- Type a callsign to stop message 1. The Logger assumes that it's your CQ and that somebody has replied. Other messages play to the end.
 
-The Logger hands the text to the radio. Whether the radio then transmits depends on the radio's own break-in setting, which the Logger doesn't change.
+The Logger sends the text to the radio. Whether the radio then transmits depends on the radio's own break-in setting, which the Logger doesn't change.
 
-## Write your CW messages
+## Writing CW messages
 
-Open **CW Keyer Messages** from the keyer control, or from **Settings**, under **CAT Control**. To open one message directly, long-press or right-click its button.
+The **CW Keyer Messages** dialog has the messages and the keyer's settings. Open it from the **Keyer** control, or from **Settings**, under **CAT Control**. To go straight to one message, long-press or right-click its button.
 
-- In **CW Keying**, choose what sends the CW: a keyer you added, or the radio itself.
-- **Keyer speed** sets the speed in WPM.
-- In **Message Set**, pick a ready-made set of messages: **Default** or **POTA**. Select **Manage CW Sets…** to keep sets of your own and save them to a file or load them from one.
+- **CW Keying** selects what sends the CW: a keyer you added, or the radio itself.
+- **Keyer speed** is the speed in WPM.
+- **Message Set** offers two ready-made sets of messages, **Default** and **POTA**. Select **Manage CW Sets…** to organize your own sets, and to save them to a file or load them from one.
 - Each **Message** has its text and a short **Label** for its button.
-- For **Repeat Message 1** and **Cooldown before repeat**, see "Repeat your CQ" below.
+- **Repeat Message 1** and **Cooldown before repeat** control the [repeating CQ](#repeating-your-cq).
 
 ![The CW Keyer Messages dialog, with the keyer, speed and message set at the top, and the messages of the Default set with their keys](./keying-messages.png)
 
@@ -58,11 +58,11 @@ The **Default** set starts with these:
 
 The **POTA** set differs in <kbd>F1</kbd>: `CQ POTA DE {{op.call}} K`.
 
-### Values you can use in a message
+### Values in a message
 
-The Logger fills in the parts in double braces when it sends the message. Select **Help** in the dialog to open **Writing CW Messages**, which lists them:
+The Logger fills in the parts in double braces when it sends the message. Select **Help** in the dialog to see this list while you write:
 
-| Write | It sends |
+| Value | What it sends |
 | --- | --- |
 | `{{ op.call }}` | Your callsign |
 | `{{ qso.call }}` | Their callsign |
@@ -79,44 +79,44 @@ Two filters change how numbers go out:
 - `{{ qso.serial | pad: 3 }}` pads with zeros to that many digits: 7 goes out as 007.
 - `{{ qso.rst | cut }}` sends cut numbers, T for 0 and N for 9: 599 goes out as 5NN. `{{ qso.serial | cut: "0159" }}` chooses the digits to cut: 0 is T, 1 is A, 5 is E, 9 is N.
 
-Put them together, and `{{ qso.call }} {{ qso.rst | cut }} {{ qso.serial | pad: 3 | cut }}` sends `W1AW 5NN TT7`.
+Together, `{{ qso.call }} {{ qso.rst | cut }} {{ qso.serial | pad: 3 | cut }}` sends `W1AW 5NN TT7`.
 
-The Logger doesn't send a message it can't make sense of. You get a notice instead.
+The Logger doesn't send a message it can't make sense of. It shows a notice instead.
 
-## Change the speed
+## Keyer speed
 
-Type the speed followed by `WPM` in the call field, such as `20WPM`, and press <kbd>Enter</kbd>. The Logger answers "Keyer speed set to 20 WPM". You can also change **Keyer speed** in **CW Keyer Messages**.
+To change the speed, type it in the call field followed by `WPM`, such as `20WPM`, and press <kbd>Enter</kbd>. The Logger confirms it with "Keyer speed set to 20 WPM". You can also change **Keyer speed** in **CW Keyer Messages**.
 
-The speed belongs to whatever is doing the keying, the radio or the keyer, and the Logger sets it there. Without one that can key CW, the app answers "No connected radio can key CW".
+This changes the speed setting of the radio or keyer that sends the CW. If nothing connected can send it, the app says "No connected radio can key CW".
 
-## Type CW live
+## Typing CW live
 
-Select the keyboard button in the keyer control, or press <kbd>Option/Alt-K</kbd> <other-keys></other-keys>. Then type.
+To send CW as you type, select the keyboard button in the **Keyer** control, or press <kbd>Option/Alt-K</kbd> <other-keys></other-keys>. Then type.
 
-- Finish a word with a space and the Logger sends it. If you pause for half a second, it sends what you've typed so far.
-- <kbd>Backspace</kbd> only reaches what hasn't gone out yet.
-- Press <kbd>Enter</kbd>, or the shortcut again, to end typing. It also ends after five seconds without a key.
-- Press <kbd>Esc</kbd> to end typing and stop what's going out.
+- The Logger sends each word when you type the space after it. If you pause for half a second, it sends what you've typed so far.
+- <kbd>Backspace</kbd> deletes only what hasn't gone out yet.
+- Press <kbd>Enter</kbd>, or the shortcut again, to finish. Typing also ends after five seconds without a key.
+- Press <kbd>Esc</kbd> to finish and stop what's going out.
 
-## Repeat your CQ
+## Repeating your CQ
 
-Turn on **Repeat Message 1** and the Logger sends message 1 again and again, with the **Cooldown before repeat** (1 to 10 seconds) between sends. Only message 1 repeats.
+With **Repeat Message 1** turned on, the Logger sends message 1 again and again, with the **Cooldown before repeat** (1 to 10 seconds) between sends. Only message 1 repeats.
 
-The repeat ends when you press <kbd>Esc</kbd>, send another message, type a callsign, turn the switch off, or tune the radio away. It also ends by itself after five minutes.
+To stop it, press <kbd>Esc</kbd>, send another message, type a callsign, turn the switch off or tune to another frequency. It also stops after five minutes.
 
 ## Voice keying
 
-In phone modes, the same keys and buttons play voice memories. Set them up in **Phone Keyer Messages**, and choose the source in **Phone Keying**:
+In phone modes, the same keys and buttons play voice memories. Set them up in **Phone Keyer Messages**, where **Phone Keying** selects where they come from:
 
 - **None**.
-- **Memories in** your radio: the voice memories stored in the radio itself. Each **Voice memory** has a **Label** and a **Play on Radio** button. Where the radio lets the Logger record a memory, you'll find a **Record** button too. Otherwise you have to record the memories on the radio itself. How many memories you get depends on the radio.
-- **Audio in this computer**, on desktop: sound files on your computer, which the Logger plays into the radio. Choose **Sound files on this computer** as the **Message Set**, then set **Send audio to** to the sound device that feeds your radio and **Record from** to your microphone. **Key-up delay** and **Unkey delay** set how long the radio stays keyed before and after the audio. Select **Manage Voice Sets…** to keep more than one set of recordings.
+- **Memories in** your radio: the voice memories stored in the radio itself. Each **Voice memory** has a **Label** and a **Play on Radio** button. Where the radio lets the Logger record a memory, there's a **Record** button too. Otherwise, recording happens on the radio itself. The number of memories depends on the radio.
+- **Audio in this computer**, on desktop: sound files on your computer, which the Logger plays into the radio. The **Message Set** for these is **Sound files on this computer**. **Send audio to** is the sound device connected to your radio, and **Record from** is your microphone. **Key-up delay** and **Unkey delay** set how long the radio stays keyed before and after the audio. Select **Manage Voice Sets…** to organize your own sets of recordings.
 
 **Repeat Message 1** works for voice as it does for CW.
 
 ### Push to talk from the keyboard
 
-To key the radio from the keyboard in phone modes, set **Control PTT with Keyboard**, under **CAT Control** in **Settings**:
+**Control PTT with Keyboard**, under **CAT Control** in **Settings**, lets a key on the keyboard key the radio in phone modes:
 
 - **No**: the keyboard doesn't key the radio.
 - **Toggle**: press the **PTT Key** to key the radio, and press it again to unkey it.
@@ -133,10 +133,10 @@ For CW:
 - **Elecraft:** K3, K3S, KX2, KX3 and K4.
 - **Kenwood:** TS-590SG and TS-480.
 - **Others:** FlexRadio, Xiegu X6100, RGO ONE, the SOTAcat, and an Apache Labs ANAN through Thetis.
-- Any radio, if you add a **WinKeyer (K1EL or compatible)** as equipment.
+- Any radio, through a **WinKeyer (K1EL or compatible)** added as equipment.
 
 :::caution[Yaesu radios]
-The Logger keys a Yaesu radio by writing your text to its CW text memory 5 and playing that memory. This replaces whatever you had stored there, and once a message has started you can't cut it short from the app.
+The Logger keys a Yaesu radio by writing your text to its CW text memory 5 and playing that memory. This replaces whatever was stored there, and the app can't cut a message short once it has started.
 :::
 
 The Logger can't key a radio connected through flrig, Ham Radio Deluxe, N3FJP or DXLab Commander. When a radio can't do it, the app says "Current radio does not support CW keying".
@@ -147,4 +147,4 @@ Much of the keying support comes from the manufacturers' documentation and is un
 
 ## Enter sends messages
 
-You can have <kbd>Enter</kbd> send the right message for each step of a contact, as contest loggers do. This is an experimental feature. See [Experimental features](/logger/customizing/experiments/).
+<kbd>Enter</kbd> can send the right message for each step of a contact, as it does in contest loggers. This is an experimental feature. See [Experimental features](/logger/customizing/experiments/).

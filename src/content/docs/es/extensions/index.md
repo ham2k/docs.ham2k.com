@@ -1,9 +1,9 @@
 ---
 title: Documentación técnica de las extensiones de Ham2K
-description: Crea extensiones para Ham2K Power Logger y publícalas en el catálogo.
+description: Cómo crear y compartir extensiones para Ham2K Power Logger, con una referencia técnica completa.
 template: splash
 hero:
-  tagline: Crea extensiones para Ham2K Power Logger y publícalas en el catálogo.
+  tagline: Cómo crear y compartir extensiones para Ham2K Power Logger, con una referencia técnica completa.
   actions:
     - text: Empezar a leer
       link: /es/extensions/basics/intro/

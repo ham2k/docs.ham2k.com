@@ -9,7 +9,7 @@ A contest in Ham2K Power Logger is an activity you add to an operation. It puts 
 
 No contest comes with the app. Each one is an extension you install from the catalog, which takes a moment. You can do it from the operation itself.
 
-## Add a contest to an operation
+## Adding a contest to an operation
 
 1. Create an operation, or open one, and open its **Activities** sheet. [Activities](/logger/activities/activities/) explains the sheet.
 2. Type the contest's name in the search field, such as `cq ww`.
@@ -17,7 +17,7 @@ No contest comes with the app. Each one is an extension you install from the cat
 
    ![The Activities sheet with cq ww in the search field, and the row Install CQ World Wide DX Contest highlighted](./contests-install.png)
 
-4. Select the contest. If the contest has several runnings, you'll see each with its date, such as the RTTY, SSB and CW weekends of CQ World Wide.
+4. Select the contest. If the contest has several runnings, each one appears with its date, such as the RTTY, SSB and CW weekends of CQ World Wide.
 5. Fill in the setup that opens, and save it.
 
 ![The CQ WW Setup form, with SSB chosen as Contest Mode, zone 5 in Our CQ Zone, and the category fields below](./contests-setup.png)
@@ -40,18 +40,18 @@ When the Logger can work out part of the exchange, it shows it in the field as a
 
 ![The logging panel in CQ World Wide with PY1AA typed: the Zone field shows 11, and the labels New DXCC and New Mult appear above the call](./contests-exchange.png)
 
-If a field holds a value the contest doesn't expect, the Logger tints it. When a contact's exchange is missing or wrong, you'll see **No Exchange** or **Bad Exchange** among the colored labels above the call.
+If a field has a value the contest doesn't expect, the Logger tints it. When a contact's exchange is missing or wrong, **No Exchange** or **Bad Exchange** appears among the colored labels above the call.
 
 ## Serial numbers
 
-In a contest that numbers its contacts, such as CQ WPX or Sweepstakes, you'll see two more fields: **Our #** and **Their #**.
+Contests that number their contacts, such as CQ WPX or Sweepstakes, have two more fields: **Our #** and **Their #**.
 
 - **Our #** shows the number to send. The Logger sets it when you log the contact, so you never type it, and <kbd>Space</kbd> and <kbd>Tab</kbd> pass over it.
 - **Their #** is the number you copy. With the cursor in it, press <kbd>.</kbd> to add one and <kbd>,</kbd> to take one away.
-- In an operation you share with other stations, you won't see your number until you start a contact.
+- In an operation you share with other stations, your number doesn't appear until you start a contact.
 - If you type a list of calls separated by commas in one of these contests, the Logger logs it one call at a time, so that you send each station the number on screen.
 
-In a contest where you send more than a number, the field also shows the rest of what you send, after the number. In Sweepstakes, for example, you see your precedence, callsign, check and section, ready to read out in order:
+In a contest where you send more than a number, the field also shows the rest of what you send, after the number. In Sweepstakes, for example, that's your precedence, callsign, check and section, ready to read out in order:
 
 ![The logging panel in ARRL Sweepstakes with W9YB typed: the Our # field is highlighted and shows the number 1, followed in gray by A KI2D 20 ENY](./contests-our-exchange.png)
 
@@ -74,15 +74,15 @@ In the **SPOTS** tab, you can step through only the spots that would be new mult
 
 ## The score
 
-In the **INFO** tab you'll find a section for the contest, headed with its name and the points so far. Under it, you'll see the contacts, points and multipliers for each band. For QSO parties, you'll also see how many counties you've worked out of the total.
+The **INFO** tab has a section for the contest, headed with its name and the points so far. Under that are the contacts, points and multipliers for each band. For QSO parties, the section also shows how many counties you've worked out of the total.
 
 ![The CQWW SSB section of the INFO tab, with 108 points and a table of contacts, points, zones and countries for each band](./contests-score.png)
 
-While you type a callsign, **INFO** shows that station instead. To keep the score in view the whole time, keep an **Operation Summaries** panel in your layout. See [Layouts and panels](/logger/customizing/layouts/).
+While you type a callsign, **INFO** shows that station instead. To have the score in view the whole time, include an **Operation Summaries** panel in your layout. See [Layouts and panels](/logger/customizing/layouts/).
 
 ## Sending in your log
 
-A contest adds its own files to the operation's exports, usually **Cabrillo for** and **ADIF for** followed by the contest's name. The Cabrillo file carries the categories from your setup. [Exporting](/logger/data/exporting/) explains how to produce and send them.
+A contest adds its own files to the operation's exports, usually **Cabrillo for** and **ADIF for** followed by the contest's name. The Cabrillo file includes the categories from your setup. [Exporting](/logger/data/exporting/) explains how to produce and send them.
 
 ## Field Day and Winter Field Day
 
@@ -102,7 +102,7 @@ The state-park events in the tables below score the parks you work. For those, t
 
 ## Contests you can install
 
-These are the contests Ham2K publishes. You'll find the current list in the catalog inside the app.
+These are the contests Ham2K publishes. The catalog inside the app has the current list.
 
 | Contest | When |
 | --- | --- |

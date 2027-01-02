@@ -1,13 +1,13 @@
 ---
 title: Connecting an agent app
-description: Switch the feature on, give your agent app the command it needs, and approve it the first time it connects.
+description: How to switch the feature on, give your agent app the command it needs, and approve it the first time it connects.
 sidebar:
   order: 2
 ---
 
-To connect, you switch the feature on in Ham2K Power Logger, tell your agent app how to reach the Logger, and approve the app the first time it connects.
+To connect, switch the feature on in Ham2K Power Logger, give your agent app the command it needs, and approve the app the first time it connects.
 
-## 1. Switch it on
+## 1. Switch the feature on
 
 Agent apps are an experimental feature, off by default.
 
@@ -18,7 +18,7 @@ The Logger confirms that the **Agent Apps** experiment is enabled. Type the same
 
 ## 2. Copy the command
 
-An agent app reaches the Logger by running a small command, `halo-mcp`, which comes with the Logger. You don't need to find it: the Logger gives you the exact command for your install.
+An agent app connects to the Logger by running a small command, `halo-mcp`, which comes with the Logger. You don't need to find it: the Logger gives you the exact command for your install.
 
 1. Open **Settings**, then **Application Preferences**, then **Integrations**.
 2. Find **Connected Apps**. It offers three things. Choose one to copy it to the clipboard:
@@ -33,7 +33,7 @@ An agent app reaches the Logger by running a small command, `halo-mcp`, which co
 If the Logger says it's running from a temporary location, move it to your Applications folder and open it from there first. The command points at where the app is, so it has to be somewhere that stays put.
 :::
 
-## 3. Add it to your agent app
+## 3. Add the Logger to your agent app
 
 ### Claude Code
 
@@ -47,7 +47,7 @@ This adds the Logger to Claude Code for every project. Start a new Claude Code s
 
 ### Other agent apps
 
-Most other agent apps keep their MCP servers in a JSON configuration file. The entry the Logger copies looks like this:
+Most other agent apps store their list of MCP servers in a JSON configuration file. The entry the Logger copies looks like this:
 
 ```json
 {
@@ -60,9 +60,9 @@ Most other agent apps keep their MCP servers in a JSON configuration file. The e
 }
 ```
 
-Merge it into your agent app's configuration: if the file already has an `mcpServers` section, add the `ham2k-logger` entry inside it and leave the others alone. To find out where that file is, and whether you need to restart the app, check your agent app's own documentation.
+Add it to your agent app's configuration: if the file already has an `mcpServers` section, put the `ham2k-logger` entry inside it and leave the others alone. To find out where that file is, and whether you need to restart the app, check your agent app's own documentation.
 
-## 4. Approve it
+## 4. Approve the app
 
 The first time the agent app connects, the Logger asks you about it, wherever you are in the app, with the agent app's name in the title. Choose what it may do:
 
@@ -79,7 +79,7 @@ Agent apps don't wait long for a new server to answer, and yours may give up bef
 
 ## 5. Check that it works
 
-Go back to **Settings**, **Application Preferences**, **Integrations**, **Connected Apps**. You'll now see the app listed, with its access, and marked as connected while it is.
+Go back to **Settings**, **Application Preferences**, **Integrations**, **Connected Apps**. The app is now in the list, with its access, and marked as connected while it is.
 
 Then ask the agent something only the Logger could answer, such as:
 
@@ -87,6 +87,6 @@ Then ask the agent something only the Logger could answer, such as:
 
 ## More than one install
 
-If you run more than one edition of the Logger on the same computer, each has its own command and its own server name (`ham2k-logger` for the regular one), and each keeps its own list of connected apps. You can set up one agent app for both.
+If you run more than one edition of the Logger on the same computer, each has its own command and its own server name (`ham2k-logger` for the regular one), and each has its own list of connected apps. You can set up one agent app for both.
 
 On Linux, an AppImage has no separate `halo-mcp` file: the command the Logger copies runs the AppImage itself.

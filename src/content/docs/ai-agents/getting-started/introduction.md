@@ -8,12 +8,12 @@ sidebar:
 An agent app is a program such as Claude Code, Claude Desktop, Cursor or Gemini CLI: you talk to an AI model, and the model can use tools on your computer. Ham2K Power Logger can be one of those tools. Once you connect the two, the agent can see what's happening at your station while you operate, tell you things on screen, and, if you let it, do some of the work.
 
 :::caution[Experimental]
-Connecting agent apps is an experimental feature. It's off until you switch it on, it's only in the desktop app, and how it works may change between releases. [Connecting an agent app](/ai-agents/getting-started/connecting-an-agent/) says how to switch it on.
+Connecting agent apps is an experimental feature. It's off until you switch it on, it's only in the desktop app, and how it works may change between releases. [Connecting an agent app](/ai-agents/getting-started/connecting-an-agent/) explains how to switch it on.
 :::
 
 ## What an agent can do
 
-You decide, for each agent app, between two levels of access.
+There are two levels of access, and you decide which one each agent app has.
 
 With **Watch**, the agent can:
 
@@ -45,7 +45,7 @@ The agent fills in the contact. You log it.
 ## What you need
 
 - **Ham2K Power Logger on a desktop computer**: macOS, Windows or Linux. You can't connect phones or tablets.
-- **An agent app on the same computer** that can run MCP servers. MCP, the Model Context Protocol, is the common way agent apps reach tools, and most of them support it.
+- **An agent app on the same computer** that can run MCP servers. MCP, the Model Context Protocol, is the common way agent apps connect to tools, and most of them support it.
 
 The agent app and the Logger talk only inside your computer. Nothing on your network, or on the internet, can connect to the Logger this way.
 

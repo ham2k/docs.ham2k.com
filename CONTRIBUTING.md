@@ -64,18 +64,30 @@ put each label above its own changes.
 
 ### Voice
 
-Write to the reader, and keep sentences active:
+Describe the app: what each feature is, what it does and when it helps. When there's
+something for the reader to do, tell them to do it. Keep sentences active.
 
-- **You act.** Start from what the reader does and what they see. Write "Type a
-  `?` in its place and log it. You'll see the call in orange", not "The contact
-  is logged as typed and its call is shown in orange".
-- **The app acts** when it does something on its own. Write "The Logger looks
-  each callsign up", not "Each callsign is looked up".
+- **The feature comes first.** Write "The **Keyer** control shows the speed in CW", not
+  "In CW you'll see the speed in the **Keyer** control".
+- **The app acts.** Write "The Logger looks each callsign up", not "Each callsign is
+  looked up". The passive is fine when nobody knows or cares who acts ("if your phone
+  gets lost").
+- **Actions are instructions.** When the reader presses, selects or types something, use
+  the imperative: "Press <kbd>Esc</kbd> to stop everything", "Select **Manage CW Sets…**
+  to organize your own sets". Use a numbered list for steps done in order.
+- **"You" is the operator.** Use it for what belongs to them or is theirs to decide:
+  "your callsign", "a keyer you added". Most sentences don't need to begin with it, but
+  "you can" is right when the point is something the reader can do: "You can type
+  commands as well as callsigns into the call field". Don't turn that around and make a
+  field or a menu do it.
+- **Headings name the subject**: "Keyer speed" or "Writing CW messages", not "Change the
+  speed".
+- **Descriptions say what a page or manual contains**, as in "How to install, use and get
+  the most out of Ham2K Power Logger" or "The commands you can type into the call field".
+  They don't tell the reader to do something.
 - **"We" is the Ham2K team**, and only where the team is really speaking: "We'd
   love to hear from you". The app is never "we".
-- Use contractions: you'll, don't, it's.
-- Keep it natural. The passive is fine when nobody knows or cares who acts ("if
-  your phone gets lost"), and not every sentence has to begin with "you".
+- Use contractions: don't, it's, you'll.
 
 This applies to the Logger and AI agents manuals. The pages of the Extensions
 manual are imported from the app's own repository, so changes to those belong
@@ -98,9 +110,38 @@ panel, the command palette.
 
 Say what an icon is: "the gear button" or "the gear icon", not "the gear". Don't use
 terms from app design or programming that most readers won't know. Instead of "pill" or
-"chip", write "small colored label". Instead of "fold", write "combine" for data and
-"collapse" for a part of the screen. The extension docs can use "fold", since
-their readers are developers.
+"chip", write "small colored label". A part of the screen can "collapse", not "fold".
+The extension docs can use these terms, since their readers are developers.
+
+### Plain words
+
+Some words are common in software but sound odd to everyone else. Most of them treat the
+app as a container or as a person. Use the plain word when you mean what's in the middle
+column. Ordinary uses are fine: "keep score", "hold the key down".
+
+| Instead of | As in | Write |
+| --- | --- | --- |
+| keep | "The Logger keeps your log on the device" | store, save, have, remember, organize |
+| hold | "A contest file holds the contacts" | have, contain |
+| carry | "The contact carries a marker" | have, show, include |
+| answer | "The Logger answers 'Unknown experiment'" | say, show |
+| reach | "Links don't reach the Logger" | connect to, get to, work with |
+| take | "The call field takes commands" | you can type, use, get, allow, need |
+| hand, pass | "Sharing hands the file to another app" | send, give |
+| live, sit | "Most switches live here" | be: "Most switches are here" |
+| stamp | "The Logger stamps each contact with the time" | record |
+| pin | "The Logger pins your spots to the top" | always show at the top |
+| draw | "The map draws the outline of a park" | show |
+| land on | "The control you land on" | go to, select |
+| belong to | "The position belongs to the device" | be a setting of, be part of |
+| fall back | "The distance falls back to the state" | use the state instead |
+| stand aside | "The shortcut stands aside" | not work while |
+| merge, fold | "The Logger merges the two" | combine |
+| on offer | "The files on offer" | available |
+| entry | "A generic entry" in a list of radios | option (an entry in the log is fine) |
+| carry on | "Carry on logging" | continue logging |
+
+Words that the app shows on screen stay as the app spells them.
 
 ### Keys
 

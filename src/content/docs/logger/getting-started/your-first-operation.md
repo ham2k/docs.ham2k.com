@@ -28,7 +28,7 @@ So let's take you, step by step, from the home screen to an exported file. The e
 
    ![The Activities sheet with US-5233 added as the operation's activity, and the other nearby parks still listed below it](./first-operation-3-park-added.png)
 
-   The list draws on the activities you've switched on. If your search matches one that's off, the sheet offers to enable it.
+   The list comes from the activities you've switched on. If your search matches one that's off, the sheet offers to enable it.
 
    An operation doesn't need an activity. To keep a plain log, add nothing.
 
@@ -45,7 +45,7 @@ A contact needs a band or a frequency, and a mode. On a new install you haven't 
 
 ![The operation with its Radio control open above the secondary logging controls, set to 20m, 14.285 and SSB](./first-operation-4-radio.png)
 
-If you try to log before doing this, the Logger answers **Set a frequency or band before logging** or **Pick a mode before logging**, and logs nothing.
+If you try to log before doing this, the Logger says **Set a frequency or band before logging** or **Pick a mode before logging**, and logs nothing.
 
 You only have to do this when you change band or mode. The Logger remembers the last setting, and if you [connect your radio](/logger/station/radio-control/) it follows the dial. See [Bands, modes and frequency](/logger/logging/bands-and-modes/).
 
@@ -92,10 +92,10 @@ Log a few more. To correct one, select it in the list. It loads into the same fi
    | Platform | Button starts with | What happens |
    | --- | --- | --- |
    | macOS, Windows, Linux | **Save** | You choose where the files go. |
-   | Android | **Save** or **Share** | Save the files, or hand them to another app. |
+   | Android | **Save** or **Share** | Save the files, or send them to another app. |
    | iOS | **Export** | The share sheet opens. |
 
-On a phone, with cloud sync on, you'll see a **Stash** button first. Select it to send the files to Ham2K's File Stash, then fetch them from any browser at [stash.ham2k.net](https://stash.ham2k.net).
+On a phone with cloud sync on, a **Stash** button comes first. Select it to send the files to Ham2K's File Stash, then fetch them from any browser at [stash.ham2k.net](https://stash.ham2k.net).
 
 The Logger confirms with **Export complete** and tells you which files it wrote. [Exporting logs](/logger/data/exporting/) covers the formats and the export settings.
 
@@ -105,7 +105,7 @@ Select the back button at the top left of the operation to go back to the home s
 
 ![The operation's header, with the back button, an arrow pointing left, highlighted at the top left](./first-operation-back-button.png)
 
-The operation is at the top of the list with its contact count. Select it to open it again and carry on logging.
+The operation is at the top of the list with its contact count. Select it to open it again and continue logging.
 
 ![The home screen with the operation in the list: KI2D at US-5233, with a count of 3 contacts](./first-operation-8-done.png)
 

@@ -27,7 +27,7 @@ An agent only follows along if you ask it to. "Keep watching my operation and…
 
 While you're operating you're looking at the Logger, not at the agent app. The agent has two ways to reach you there:
 
-- **The FYI line**, under the call information: one short line that the agent can replace as things change. An agent can hold up to four lines at once.
+- **The FYI line**, under the call information: one short line that the agent can replace as things change. An agent can have up to four lines at once.
 - **A notice**, which stays on screen until you dismiss it. This is for things that need your attention, and the Logger limits an agent to ten a minute.
 
 Tell the agent which you want. "Tell me on the FYI line" keeps it quiet; "show me a notice" is for what should interrupt you.
@@ -52,7 +52,7 @@ These need **Watch and make changes**:
 - "Bring the Spots panel to the front."
 - "Make the text in the app a bit bigger."
 
-How well an agent does any of these depends on the agent, not on the Logger. The Logger supplies the facts and carries out the changes; the model decides what to make of your request. Check what it tells you the way you would check anything else you're about to put in your log.
+How well an agent does any of these depends on the agent, not on the Logger. The Logger supplies the facts and makes the changes; the model decides what to make of your request. Check what it tells you the way you would check anything else you're about to put in your log.
 
 ## Good habits
 

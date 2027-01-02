@@ -9,7 +9,7 @@ If this guide doesn't answer your question, ask the community or the people who 
 
 ## Where to ask
 
-You'll find these links in the app too, in **Settings** under **Help & Resources**. To go there, type `GO HELP` wherever you can enter commands. The Ham2K website also has a [support page](https://ham2k.com/support/).
+These links are in the app too, in **Settings** under **Help & Resources**. To go there, type `GO HELP` wherever you can enter commands. The Ham2K website also has a [support page](https://ham2k.com/support/).
 
 ### Forums
 
@@ -38,7 +38,7 @@ Ham2K Power Logger is in beta, and reports from operators are how it gets better
 To give the Ham2K team a report they can act on, say:
 
 1. **What you were doing**, step by step, and in which operation or screen.
-2. **What you expected** to happen, and **what happened instead**. Copy the exact words of any message. You'll find notices you've dismissed under **Notices & Messages** in **Settings**, **About**.
+2. **What you expected** to happen, and **what happened instead**. Copy the exact words of any message. Notices you've dismissed are under **Notices & Messages** in **Settings**, **About**.
 3. **Whether it happens every time**, and how to make it happen again.
 4. **Your diagnostic information**, described below.
 
@@ -59,7 +59,7 @@ The report covers:
 
 - the app: version, edition, build, language, and any experimental features that are on
 - the device: operating system, model, memory and free disk space, and the size of the log database
-- the log: your operator callsign, how many operations and contacts it holds, and your radio if you've set one up
+- the log: your operator callsign, how many operations and contacts it has, and your radio if you've set one up
 - cloud sync: whether it's on, your account number, and how much is waiting to upload
 - the extensions you've switched on
 
@@ -77,7 +77,7 @@ With **Share app usage data** on, under **Privacy** in **Settings**, the Logger 
 
 ## Improving this guide
 
-You'll find this guide, written in Markdown, in a public repository: [github.com/ham2k/docs.ham2k.com](https://github.com/ham2k/docs.ham2k.com). We welcome corrections, new pages and translations.
+This guide is written in Markdown, in a public repository: [github.com/ham2k/docs.ham2k.com](https://github.com/ham2k/docs.ham2k.com). We welcome corrections, new pages and translations.
 
 - **To fix a page**, use the **Edit page** link at the bottom of it. GitHub opens the page's source, and you send your change as a pull request for review.
 - **To propose something bigger**, such as a new page, open a pull request in the repository.

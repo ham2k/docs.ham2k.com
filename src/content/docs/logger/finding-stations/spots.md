@@ -9,24 +9,24 @@ A spot says that a station is on a frequency right now. Ham2K Power Logger colle
 
 ## Where spots come from
 
-Spots come from extensions. Each activity brings its program's spots: POTA from pota.app, SOTA from SOTAwatch, WWFF from wwff.co, and so on for the [other activities](/logger/activities/activities/). Spot sources that belong to no single activity are extensions of their own, which you install from the catalog. They include:
+Spots come from extensions. Each activity brings its program's spots: POTA from pota.app, SOTA from SOTAwatch, WWFF from wwff.co, and so on for the [other activities](/logger/activities/activities/). Spot sources that aren't part of a single activity are extensions of their own, which you install from the catalog. They include:
 
 - **Cluster Spots**: everything your DX cluster node announces. Pick the node in **Settings**, under **DX Cluster**.
 - **PnP: ParksnPeaks Spots**: WWFF and SiOTA spots from Australia and New Zealand.
 
 See [Extensions](/logger/customizing/extensions/) for how to install them.
 
-Spots need **Assistance** to be on for the operation. It's a switch under **Advanced** in the operation's details, and some contests turn it off to follow their rules. With it off, the tab tells you spots are disabled for the operation.
+Spots need **Assistance** to be on for the operation. It's a switch under **Advanced** in the operation's details, and some contests turn it off to follow their rules. With it off, the tab says spots are disabled for the operation.
 
 ## The Spots tab
 
 ![The SPOTS tab, with the filter buttons, Your Spots and a worked station highlighted. The spots are grouped by band, and the worked one is dimmed and struck through](./spots-tab.png)
 
-Each row shows a frequency, band and mode, the station's call, and what it's doing: a park, a summit, a comment. You'll see a [callsign note](/logger/finding-stations/callsign-notes/)'s emoji next to the call. The Logger dims and strikes through the stations you've already worked on that band and mode.
+Each row shows a frequency, band and mode, the station's call, and what it's doing: a park, a summit, a comment. A [callsign note](/logger/finding-stations/callsign-notes/)'s emoji appears next to the call. The Logger dims and strikes through the stations you've already worked on that band and mode.
 
 The list refreshes every two minutes. To fetch spots now, select the refresh button above it.
 
-The Logger pins spots of your own station to the top of the list under **Your Spots**, whatever the filters say.
+Spots of your own station are always at the top of the list, under **Your Spots**, whatever the filters say.
 
 ### Filters
 
@@ -55,7 +55,7 @@ If you'd already started typing another contact, the Logger asks first. Select *
 
 You can also slide a row sideways:
 
-- Slide right to **Log it**: you log the contact in one move.
+- Slide right to **Log it**, which logs the contact in one move.
 - Slide left to **Ignore** a spot, which marks it as worked. Slide again to **Restore** it.
 
 From the keyboard, press <kbd>Cmd/Ctrl-↓</kbd> to pick the next spot up the band and <kbd>Cmd/Ctrl-↑</kbd> the next one down <other-keys><kbd>Cmd/Ctrl-↓</kbd> and <kbd>Cmd/Ctrl-↑</kbd></other-keys>. Add <kbd>Shift</kbd> to stop only at new multipliers. These keys skip stations you've already worked.
@@ -66,9 +66,9 @@ With a radio connected, **Avoid Zero-Beating on Spots** tunes a few hertz away f
 
 ## Spotting yourself
 
-When you spot yourself, the Logger posts your call, frequency and mode to every program your operation is part of that takes spots: a POTA activation goes to pota.app, a SOTA activation to SOTAwatch, and so on. Other destinations are extensions you add, such as **Cluster Spots** for the DX cluster or **Discord Spotterbot** for Discord servers. Some need an account, which you set up under **Accounts, Services & Data Sources** in **Settings**.
+When you spot yourself, the Logger posts your call, frequency and mode to every program your operation is part of that has spots: a POTA activation goes to pota.app, a SOTA activation to SOTAwatch, and so on. Other destinations are extensions you add, such as **Cluster Spots** for the DX cluster or **Discord Spotterbot** for Discord servers. Some need an account, which you set up under **Accounts, Services & Data Sources** in **Settings**.
 
-Before you can spot, you must have a frequency set, and the operation must allow **Self-spotting**. You'll find that switch next to **Assistance** in the operation's details, and a contest that forbids self-spotting turns it off.
+Spotting needs a frequency, and the operation must allow **Self-spotting**. That switch is next to **Assistance** in the operation's details, and a contest that forbids self-spotting turns it off.
 
 ### The Self-spotting control
 
@@ -80,7 +80,7 @@ Before you can spot, you must have a frequency set, and the operation must allow
 
 ![The Self-spotting control open, with the Comment field and the Self-spot at 14.328 button highlighted](./spots-self-spot.png)
 
-Each icon turns green or red to show whether its destination took the spot.
+Each icon turns green or red to show whether its destination accepted the spot.
 
 Right after a self-spot, the button offers **Re-spot every** so many minutes. Accept it and the Logger repeats the spot for you, counting down on the control. Auto re-spotting stops when you change frequency, when you spot with `QRT` or `QRX`, or when you stop it from the control.
 
@@ -107,12 +107,12 @@ In **Settings**, under **Spotting**:
 - **Auto re-spot every** sets the usual interval.
 - **Auto re-spot by default** starts auto re-spotting after any spot, without waiting for you to accept the offer.
 - **Pulse before each auto re-spot** makes the control pulse blue just before a re-spot goes out, your last chance to stop it.
-- Under **Destinations**, choose what each destination receives: **All spots**, **Only QRV and QRT**, **Any except auto re-spots**, or **Don't send spots**.
+- **Destinations** sets what each destination receives: **All spots**, **Only QRV and QRT**, **Any except auto re-spots**, or **Don't send spots**.
 - **Enable local spots** adds the calls you hear to your own **SPOTS** list. They stay on your device.
 
 ## Spotting another station
 
-Many activators have no coverage to spot themselves. To spot one you just worked, select the contact in the log. The control now reads **Spotting**: open it, and its button reads **Spot**, the call, and the frequency. You can only do this for a recent contact. After that, the Logger says it's too late to spot.
+Many activators have no coverage to spot themselves. To spot one you just worked, select the contact in the log. The control now reads **Spotting**: open it, and its button reads **Spot**, the call, and the frequency. This only works for a recent contact. After that, the Logger says it's too late to spot.
 
 To do the same from the call field, use `SPOTLAST` or the `W1AW:SPOT` form.
 

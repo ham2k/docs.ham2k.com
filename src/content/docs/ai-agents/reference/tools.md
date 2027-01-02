@@ -27,8 +27,8 @@ The Logger offers these to every connected agent.
 | `get_spots` | Reads the spots as your **SPOTS** panel filters them, with whether each is already worked or a new multiplier for an operation. |
 | `get_band_annotations` | Reads the marks on a band: your own band tags and what extensions marked. |
 | `search_settings` | Finds a setting from the words you'd use for it, and its current value. |
-| `list_layouts` | Lists each view's layouts and the panels an open view holds. |
-| `post_fyi` | Puts a short line on the FYI line, replacing the agent's previous one. |
+| `list_layouts` | Lists each view's layouts and the panels in an open view. |
+| `post_fyi` | Puts a short line on the FYI line. It replaces the agent's earlier line with the same key, and an agent can have up to four. |
 | `clear_fyi` | Takes the agent's line off the FYI line. |
 | `show_notice` | Shows a notice that stays until you dismiss it. |
 
@@ -47,7 +47,7 @@ The Logger offers these only to an agent you've allowed to **Watch and make chan
 | `stop_rotator` | Stops a rotator where it is. |
 | `mark_spots` | Marks spots with an icon, a color or a note, moves them up the list, or hides them. |
 | `unmark_spots` | Takes the agent's marks off spots. |
-| `annotate_band` | Marks stretches of a band, on every panel that draws bands. |
+| `annotate_band` | Marks stretches of a band, on every panel that shows bands. |
 | `clear_band_annotations` | Takes the agent's band marks away. |
 | `update_setting` | Changes a setting. The status bar tells you. |
 | `switch_layout` | Switches a view to another of its layouts. |

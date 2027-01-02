@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-You can arrange the panels that make up two of Ham2K Power Logger's screens: the **Operations** screen and an open operation. A panel is one piece of the screen with one job, such as the log, the spots list or a clock. Panels sit side by side, stacked, or as tabs that share the same space.
+Two of Ham2K Power Logger's screens are made of panels that you can arrange: the **Operations** screen and an open operation. A panel is one piece of the screen with one job, such as the log, the spots list or a clock. Panels can be side by side, stacked, or tabs that share the same space.
 
 ## What you start with
 
@@ -15,7 +15,7 @@ On a narrow window, such as a phone, an operation is one strip of tabs: **QSOs**
 
 ## Everyday adjustments
 
-You can do these at any time, without editing the layout:
+These work at any time, without editing the layout:
 
 - Drag the divider between two panels to resize them.
 - Select a tab to bring its panel to the front.
@@ -28,7 +28,7 @@ You can do these at any time, without editing the layout:
 2. Rearrange the panels. The sections below explain how.
 3. Select **Save** to keep the new layout, or **Discard layout changes** to go back to how it was.
 
-The Logger doesn't keep any of your changes until you select **Save**.
+The Logger doesn't save any of your changes until you select **Save**.
 
 ![An operation in Editing Layout mode. The header buttons are highlighted, and so is the INFO tab, which now has a handle to drag it and a layout settings button](./layouts-editing.png)
 
@@ -51,11 +51,11 @@ While you're editing, every tab is a handle. Drag a tab and drop it:
 
 ### Removing a panel
 
-Drag the panel's tab to the circle that appears at the top of the window, or open the panel's layout settings and select **Remove**. A view always keeps at least one panel.
+Drag the panel's tab to the circle that appears at the top of the window, or open the panel's layout settings and select **Remove**. A view always has at least one panel.
 
 ### A panel's layout settings
 
-While you're editing, the button on a panel's tab opens its layout settings in place of the panel's own. There you can give the panel its own **Title**, hide its header with **Show header**, and set a **Font Scale**, **Layout Density** and **Theme Mode** for that panel alone. **Panel Settings** opens the panel's own settings, and **Restore Defaults** puts the panel's title, header and size back.
+While you're editing, the button on a panel's tab opens its layout settings in place of the panel's own. They include a **Title** of its own, **Show header**, which you can turn off to hide the header, and a **Font Scale**, **Layout Density** and **Theme Mode** for that panel alone. **Panel Settings** opens the panel's own settings, and **Restore Defaults** puts the panel's title, header and size back.
 
 To put the whole view back the way it came, select **View layout options** in the header, then **Restore Defaults**.
 
@@ -76,7 +76,7 @@ To put the whole view back the way it came, select **View layout options** in th
 | **Web Site** | A web page of your choosing, reloaded as often as you set | Both |
 | **Radio** | A radio's front panel: frequency, mode and power, under CAT control | Both |
 
-You can add some panels more than once, each with its own settings: two **Clock** panels can show two time zones, and two **Radio** panels two radios.
+Some panels can appear more than once, each with its own settings: two **Clock** panels can show two time zones, and two **Radio** panels two radios.
 
 ### Panels from extensions
 
@@ -87,7 +87,7 @@ Extensions add panels too. Two come with the app and are ready once you turn the
 | **Band Scope** | A radio's spectrum and waterfall, with the band plan |
 | **Rotator** | Where the antenna points, on a map of the world centered on your station |
 
-The catalog has more, such as **Custom Text Panel**, which holds notes that you write yourself. [Extensions](/logger/customizing/extensions/) explains how to install them.
+The catalog has more, such as **Custom Text Panel**, which shows notes that you write yourself. [Extensions](/logger/customizing/extensions/) explains how to install them.
 
 If you turn off or remove an extension, its panel stays in the layout as a placeholder that says the extension is missing, with **Enable** or **Install…** to bring it back.
 
@@ -97,8 +97,8 @@ The radio controls on the logging panel and the radio status in the status bar o
 
 ## On a phone
 
-The Logger keeps two arrangements for each screen, one for wide windows and one for narrow ones. They're separate: rearrange one and the other stays as it was. Make a desktop window narrow enough and it switches to the narrow arrangement, sooner if you've set a larger **Font Scale**. If the window changes width while you're editing, **Save** and **Discard layout changes** apply to both arrangements.
+Each screen has two arrangements, one for wide windows and one for narrow ones. They're separate: rearrange one and the other stays as it was. A desktop window switches to the narrow arrangement when you make it narrow enough, sooner if you've set a larger **Font Scale**. If the window changes width while you're editing, **Save** and **Discard layout changes** apply to both arrangements.
 
-On a narrow operation, you'll find **Edit Layout** in the operation's **Tools** menu, and **QSOs** stays where it is: you can't move or remove it. You can add **INFO** or any other panel as one more tab.
+On a narrow window, **Edit Layout** is in the operation's **Tools** menu, and **QSOs** stays where it is: you can't move or remove it. You can add **INFO** or any other panel as one more tab.
 
-Named layouts, which let you keep several layouts for one screen and switch between them, are an experiment: see [Experimental features](/logger/customizing/experiments/).
+Named layouts, which let you have several layouts for one screen and switch between them, are an experiment: see [Experimental features](/logger/customizing/experiments/).

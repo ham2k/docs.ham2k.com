@@ -5,28 +5,28 @@ sidebar:
   order: 1
 ---
 
-An activity is a program you take part in while you operate: Parks on the Air, Summits on the Air, a contest. You add activities to an operation, and each one tells Ham2K Power Logger which references you're operating from, what to ask for on each contact, how to count the contacts and which files to produce afterwards.
+An activity is a program you take part in while you operate: Parks on the Air, Summits on the Air, a contest. Each activity you add to an operation tells Ham2K Power Logger which references you're operating from, what to ask for on each contact, how to count the contacts and which files to produce afterwards.
 
 Every activity is an extension. A few come with the app and the rest are in the catalog. [Contests](/logger/activities/contests/) have a page of their own, but you add them the same way.
 
-## Add an activity to an operation
+## Adding an activity to an operation
 
 1. Open the **Activities** sheet. When you create a new operation, it's already showing. Later, select the operation's title at the top of the operation.
-2. Look at the suggestions. With the search field empty, the sheet lists the references nearest to the operation's location, from every activity you've turned on. A new operation takes its location from your device.
+2. Look at the suggestions. With the search field empty, the sheet lists the references nearest to the operation's location, from every activity you've turned on. A new operation gets its location from your device.
 3. To find something else, type in the field marked **Search by name, reference or anything else…**. You can type a name, part of a name or a reference such as `US-5233`.
 4. Select a reference to add it to the operation. It joins the list at the top of the sheet.
 
 ![The Activities sheet with POTA US-5233 added at the top, the search field under it, and a list of nearby parks with their distances](./activities-sheet.png)
 
-Select the **Map** button beside the search field to see the same results on a map, which helps when several parks sit close together. Select one there, then **Add to Operation**. Select **Search** to go back to the list.
+Select the **Map** button beside the search field to see the same results on a map, which helps when several parks are close together. Select one there, then **Add to Operation**. Select **Search** to go back to the list.
 
 Some things that help with a search:
 
 - To search one program only, start with its name and a colon: `pota: bear mountain`. You can also select the program's row under **Activity Types**, at the bottom of the sheet.
 - If a reference is too new to be on the Logger's list, search for it with the program's name in front, such as `pota: US-5233`. The Logger offers it as you typed it.
-- If a row says **Enable** and a name, you have that activity but haven't turned it on. If it says **Install** and a name, that activity comes from the catalog. Select the row to get it.
+- A row that says **Enable** and a name is an activity you have but haven't turned on. One that says **Install** and a name is an activity from the catalog. Select the row to get it.
 
-With Parks on the Air, you can have several parks in an operation at once, for when one spot lies inside two or more of them. For a program that takes one reference at a time, picking a second one replaces the first.
+With Parks on the Air, an operation can have several parks at once, for when one spot lies inside two or more of them. For a program that allows only one reference at a time, picking a second one replaces the first.
 
 To take an activity off the operation, use **Remove** on its row. If an activity has a setup of its own, such as a custom activity or a contest, select its row to open that setup.
 
@@ -36,30 +36,30 @@ If the sheet can't tell where you are, it says so instead of listing nearby refe
 
 ## While you log
 
-Each activity you've turned on adds a control of its own to the secondary logging controls, named after the program: **POTA**, **SOTA**, **WWFF**. It holds the reference of the station you're working. Use it when you hunt an activator, or for a park-to-park or summit-to-summit contact while you're activating yourself. [Logging contacts](/logger/logging/logging-contacts/) describes them.
+Each activity you've turned on adds a control of its own to the secondary logging controls, named after the program: **POTA**, **SOTA**, **WWFF**. It's for the reference of the station you're working. Use it when you hunt an activator, or for a park-to-park or summit-to-summit contact while you're activating yourself. [Logging contacts](/logger/logging/logging-contacts/) describes them.
 
 The **POTA** control saves you some typing. Enter the number alone, such as `5233`, and it adds the prefix for the other station's country, giving `US-5233` for a station in the United States. Separate two parks with a space or a comma.
 
 ![The POTA control open, with US-5380 in its field and a check mark on the control](./activities-pota-control.png)
 
-Select a spot that carries a reference and the Logger fills the control in for you. See [Spots and self-spotting](/logger/finding-stations/spots/).
+When you select a spot that has a reference, the Logger fills the control in for you. See [Spots and self-spotting](/logger/finding-stations/spots/).
 
-Activities also change what the Logger tells you about a contact:
+Activities also change what the Logger shows about a contact:
 
 - The small colored labels above the call follow the program's rules. In an activation, a station you've already worked isn't always a duplicate. Depending on the program, **New Band**, **New Mode**, **New Day** or **New Ref** tells you why the contact counts again, and **Dupe!** tells you it doesn't.
-- The **INFO** tab and the day headings in the log count toward the activation. For a park that needs ten contacts you'll see `7/10`, and then the count with a check mark once you have enough. With several references, you'll see one check mark for each.
+- The **INFO** tab and the day headings in the log count toward the activation. For a park that needs ten contacts they show `7/10`, and then the count with a check mark once you have enough. With several references, there's one check mark for each.
 - When the other station is at a reference too, the Logger counts the contact separately, as P2P for parks and S2S for summits.
 
 ## What an activity adds elsewhere
 
 - **Spots.** A program with a spotting site of its own adds those spots to the **SPOTS** tab, and lets you spot yourself there while you activate one of its references.
-- **Lookups.** A reference brings its name with it, and for parks and summits its location too. The [map](/logger/finding-stations/maps/) places a contact with a station in a park at the park, not at the operator's home address.
-- **Outlines.** For the programs that publish them, the map draws the outline of a park or the activation zone of a summit.
-- **Exports.** Among the operation's exports you'll find a file for each reference you activated, named for the program and the reference, ready to send to the program. Parks on the Air takes one file for all the parks of an operation. For Summits on the Air, you can upload straight to the SOTA database once you connect your SOTA account in **Settings**, under **Accounts, Services & Data Sources**. See [Exporting](/logger/data/exporting/).
+- **Lookups.** A reference comes with its name, and for parks and summits its location too. The [map](/logger/finding-stations/maps/) places a contact with a station in a park at the park, not at the operator's home address.
+- **Outlines.** For the programs that publish them, the map shows the outline of a park or the activation zone of a summit.
+- **Exports.** The operation's exports include a file for each reference you activated, named for the program and the reference, ready to send to the program. For Parks on the Air, a single file covers all the parks of an operation. For Summits on the Air, the Logger can upload straight to the SOTA database once you connect your SOTA account in **Settings**, under **Accounts, Services & Data Sources**. See [Exporting](/logger/data/exporting/).
 
 ## Reference lists and updates
 
-Most activities keep their full list of references on your device, so search, nearby suggestions and names work with no connection. The lists are large, and the Logger refreshes them by itself when they get old and you're online.
+Most activities store their full list of references on your device, so search, nearby suggestions and names work with no connection. The lists are large, and the Logger refreshes them by itself when they get old and you're online.
 
 To see them, open **Settings**, then **Accounts, Services & Data Sources**, then **Offline Data**. Each list shows when it last updated and has a **Refresh** button. Select **Update All** to refresh everything.
 
@@ -67,7 +67,7 @@ From the call field, type `UPDATE POTA` to refresh one program's list, or `UPDAT
 
 ## Activities you can add
 
-These are the activities Ham2K publishes. You'll find the current list in the catalog inside the app, which also carries activities from other authors.
+These are the activities Ham2K publishes. The catalog inside the app has the current list, along with activities from other authors.
 
 | Activity | What it covers |
 | --- | --- |
@@ -104,4 +104,4 @@ Or even better, write it yourself and share it with the rest of the world. You d
 
 Parks on the Air, Summits on the Air, World Wide Flora & Fauna and Custom Activity come with the app, with no download. The first time you run the Logger it asks which of the first three you want. You can turn on any of the four later in **Settings**, under **Extensions & Features**.
 
-You install everything else from the catalog, either from an **Install** row in the **Activities** sheet or from **Extensions & Features**. [Extensions](/logger/customizing/extensions/) covers installing, updating and removing them.
+Everything else comes from the catalog. Install it from an **Install** row in the **Activities** sheet or from **Extensions & Features**. [Extensions](/logger/customizing/extensions/) covers installing, updating and removing them.

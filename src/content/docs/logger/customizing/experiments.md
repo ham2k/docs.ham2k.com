@@ -23,13 +23,13 @@ Use the `EXP` command, followed by the experiment's short name from the table be
 
 The same command turns it off again: `EXP LAYOUTS` now asks "Disable experiment NAMED LAYOUTS?".
 
-Capitals don't matter, and `EXP` takes one name at a time. If the Logger answers "Unknown experiment", check the spelling against the table. The Logger remembers your choices the next time it starts.
+Capitals don't matter, and you can type only one name after `EXP`. If the Logger says "Unknown experiment", check the spelling against the table. The Logger remembers your choices the next time it starts.
 
-You'll see `EXP` in the list of commands only while Developer Mode is on, but it works whenever you type it in full. [Commands](/logger/logging/commands/) explains how typed commands work.
+The list of commands shows `EXP` only while Developer Mode is on, but it works whenever you type it in full. [Commands](/logger/logging/commands/) explains how typed commands work.
 
 ### The Experiments screen
 
-There's also a screen with a switch for each experiment, at **Settings › Developer Settings › Experiments**. You'll see **Developer Settings** in the **Settings** list only while Developer Mode is on. Developer Mode turns on debugging tools that this guide doesn't cover, and you don't need it to use experiments: the `EXP` command works without it.
+There's also a screen with a switch for each experiment, at **Settings › Developer Settings › Experiments**. **Developer Settings** appears in the **Settings** list only while Developer Mode is on. Developer Mode turns on debugging tools that this guide doesn't cover, and you don't need it to use experiments: the `EXP` command works without it.
 
 ## The experiments
 
@@ -37,13 +37,13 @@ There's also a screen with a switch for each experiment, at **Settings › Devel
 | --- | --- | --- |
 | Enter Sends Messages | `EXP ESM` | <kbd>Enter</kbd> sends the exchange's CW messages or voice memories as it moves through a contact. |
 | CAT Server | `EXP SERVER` | Lets other apps, such as WSJT-X and other logging programs, control the radio through the Logger. |
-| Logs | `EXP LOGS` | A Logs destination in the navigation rail that lists all your QSOs across operations, by station callsign. |
-| Native Map | `EXP NATIVEMAP` | Draws the map with MapLibre's own engine instead of a web view. This one is on already: turn it off to go back to the web view. |
+| Logs | `EXP LOGS` | A Logs screen, opened from the navigation rail, that lists all your QSOs across operations, by station callsign. |
+| Native Map | `EXP NATIVEMAP` | Shows the map with MapLibre's own engine instead of a web view. This one is on already: turn it off to go back to the web view. |
 | Peer Devices | `EXP P2P` | Shares the open operation with your other devices on the same network. It adds a **Peer Devices** screen to **Settings**. |
-| Named Layouts | `EXP LAYOUTS` | Lets you keep several layouts for one screen, switch between them, and export or import them as files. See [Layouts and panels](/logger/customizing/layouts/) for layouts as they normally work. |
-| Operation Lifecycle | `EXP CYCLE` | Lets you start, pause and finish an operation, and shows its state where the main logging row sits. |
+| Named Layouts | `EXP LAYOUTS` | Lets you have several layouts for one screen, switch between them, and export or import them as files. See [Layouts and panels](/logger/customizing/layouts/) for layouts as they normally work. |
+| Operation Lifecycle | `EXP CYCLE` | Lets you start, pause and finish an operation, and shows its state where the main logging row is. |
 | Control Boards | `EXP BOARDS` | A Control Board panel that you can place in a layout, with buttons and meters that you lay out in its settings. |
-| Import Vault | `EXP VAULT` | Keeps each ADIF file you import, and brings in only what changed when you import the file again. |
+| Import Vault | `EXP VAULT` | Stores each ADIF file you import, and brings in only what changed when you import the file again. |
 | Themes | `EXP THEMES` | Lets you pick a color theme in **Settings**, and import or export one as a file. |
 
-Some experiments answer to other names as well: `EXP PEERS` for Peer Devices, `EXP DASHBOARDS` for Named Layouts, and `EXP LIFECYCLE` for Operation Lifecycle.
+Some experiments have other names as well: `EXP PEERS` for Peer Devices, `EXP DASHBOARDS` for Named Layouts, and `EXP LIFECYCLE` for Operation Lifecycle.

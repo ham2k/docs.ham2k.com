@@ -23,11 +23,11 @@ The call field writes in capitals, so it doesn't matter how you type a command. 
 
 ### Spaces
 
-<kbd>Space</kbd> in the call field normally moves you to the next field. Once you've typed a command that takes text, such as `NOTE` or `SET`, <kbd>Space</kbd> types a space instead, and the text keeps the capitals and small letters you give it. To leave the field with the keyboard after that, press <kbd>Space</kbd> twice at the end of the text.
+<kbd>Space</kbd> in the call field normally moves to the next field. Once you've typed a command that needs some text, such as `NOTE` or `SET`, <kbd>Space</kbd> types a space instead, and the text keeps the capitals and small letters you give it. To leave the field with the keyboard after that, press <kbd>Space</kbd> twice at the end of the text.
 
-In some commands you can also type a slash in place of the space: `OPER/KI2D`, `POSITION/2`, `GO/MAPS`, `FIND/W1AW`, `SPOT/QRT`.
+You can also type some commands with a slash in place of the space: `OPER/KI2D`, `POSITION/2`, `GO/MAPS`, `FIND/W1AW`, `SPOT/QRT`.
 
-### Other places that take commands
+### Other places to type commands
 
 - **Quick Lookup**, on the home screen, runs commands when you have no operation open. A command that works on an operation tells you that it needs an open one.
 - The command palette lists the commands and runs them from anywhere in the app. See [Keyboard shortcuts and the command palette](/logger/logging/keyboard/).
@@ -73,7 +73,7 @@ Each of these adds a row to the log. See [Notes and other log entries](/logger/l
 
 ## Spotting
 
-[Spots and self-spotting](/logger/finding-stations/spots/) explains where spots go. You need an open operation for these commands.
+[Spots and self-spotting](/logger/finding-stations/spots/) explains where spots go. These commands need an open operation.
 
 | Type | What it does |
 | --- | --- |
@@ -81,10 +81,10 @@ Each of these adds a row to the log. See [Notes and other log entries](/logger/l
 | `SPOT pota: hunters first` | A name followed by a colon sends the spot to that one service. |
 | `QRV`, `QRT`, `QSY`, `QRX` | Spots you with that Q-code at the start of the comment: `QRT thanks all`. |
 | `SPOTLAST`, `SPOTLAST loud here` | Spots the station you logged most recently. |
-| `W1AW:SPOT` | Spots the station whose call comes before the colon, on your frequency. The call stays in the field, so you can carry on logging it. It needs a frequency, and the time has to be the live clock. |
+| `W1AW:SPOT` | Spots the station whose call comes before the colon, on your frequency. The call stays in the field, so you can continue logging it. It needs a frequency, and the time has to be the live clock. |
 | `RESPOT` | Turns on **Auto re-spot** at your usual interval. `RESPOT 15` sets the minutes, from 5 to 60. `RESPOT OFF` turns it off. |
 
-`CLUSTER` opens the **Cluster Console**. It's available when one of your extensions uses the DX cluster, and you don't need an operation for it.
+`CLUSTER` opens the **Cluster Console**. It's available when one of your extensions uses the DX cluster, and it doesn't need an operation.
 
 ## Operation and segments
 
@@ -121,7 +121,7 @@ See [Several stations and operators](/logger/logging/multi-operator/).
 | `RUN` | Sets your operating style to running. |
 | `SNP` | Sets your operating style to search and pounce. `SP` and `S&P` do the same. |
 
-The Logger refuses `RUN` and `SNP` while **Track run / S&P operating styles**, in the **Logging** settings, is set to **Never**. See [Radio control](/logger/station/radio-control/) and [CW and voice keying](/logger/station/keying/).
+`RUN` and `SNP` don't work while **Track run / S&P operating styles**, in the **Logging** settings, is set to **Never**. See [Radio control](/logger/station/radio-control/) and [CW and voice keying](/logger/station/keying/).
 
 ## Settings
 
@@ -132,7 +132,7 @@ The Logger refuses `RUN` and `SNP` while **Track run / S&P operating styles**, i
 | `SHOW` and a name | Turns a setting on: `SHOW GRID` turns on **Show Grid field**. |
 | `HIDE` and a name | Turns a setting off: `HIDE NUMBERS` turns off **Numbers Row**. |
 
-For the name, you can type part of the setting's label. When it matches one setting, you'll see that setting's current value in the information area before you press <kbd>Enter</kbd>. A setting that takes on or off accepts `ON`, `OFF`, `YES`, `NO`, `Y` or `N`. A setting you can't type on one line opens for you to edit. [Settings](/logger/customizing/settings/) describes the settings themselves.
+For the name, you can type just part of the setting's label. When it matches one setting, the information area shows that setting's current value before you press <kbd>Enter</kbd>. For a setting that's either on or off, type `ON`, `OFF`, `YES`, `NO`, `Y` or `N`. A setting you can't type on one line opens for you to edit. [Settings](/logger/customizing/settings/) describes the settings themselves.
 
 ## Getting around
 
@@ -151,7 +151,7 @@ Type `GO` and a place to open that part of the app. The first letters are enough
 | `GO HELP` | **Help & Resources**. |
 | `GO ABOUT` | **About**. |
 
-Go to a place on the home screen and you leave the operation you're in. A settings panel opens over it. Close any open dialog before you use `GO`.
+Going to a place on the home screen leaves the operation you're in. A settings panel opens over it. Close any open dialog before you use `GO`.
 
 ## Updates
 
@@ -176,8 +176,8 @@ You can type `UPD` in place of `UPDATE`.
 `SYNCALL` asks **Replace this device's log?** and, when you select **Wipe and Resync**, backs up and clears the log on this device, then downloads your account's log again. Contacts that haven't synced yet don't come back.
 :::
 
-You need sync turned on for `SYNCALL` and `REPORT`: see [Sync and accounts](/logger/data/sync/). For other ways to reach the developers, see [Getting help](/logger/help/getting-help/).
+`SYNCALL` and `REPORT` need sync turned on: see [Sync and accounts](/logger/data/sync/). For other ways to reach the developers, see [Getting help](/logger/help/getting-help/).
 
 ## Commands from extensions
 
-[Extensions](/logger/customizing/extensions/) can add commands of their own. You'll find them in the command palette along with the ones on this page.
+[Extensions](/logger/customizing/extensions/) can add commands of their own. The command palette lists them along with the ones on this page.

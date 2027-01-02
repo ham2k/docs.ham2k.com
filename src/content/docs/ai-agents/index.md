@@ -1,9 +1,9 @@
 ---
 title: Using AI Agents with Ham2K Apps
-description: Connect an agent app such as Claude to Ham2K Power Logger, and decide what it may do.
+description: How to connect an agent app such as Claude to Ham2K Power Logger, and decide what it may do.
 template: splash
 hero:
-  tagline: Connect an agent app such as Claude to Ham2K Power Logger, and decide what it may do.
+  tagline: How to connect an agent app such as Claude to Ham2K Power Logger, and decide what it may do.
   actions:
     - text: Start reading
       link: /ai-agents/getting-started/introduction/

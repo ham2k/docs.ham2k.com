@@ -28,8 +28,8 @@ export const manuals = [
       es: 'Guía del usuario de Ham2K Power Logger',
     },
     description: {
-      en: 'Install Ham2K Power Logger, set it up, and learn your way around it.',
-      es: 'Instala Ham2K Power Logger, configúralo y aprende a usarlo.',
+      en: 'How to install, use and get the most out of Ham2K Power Logger.',
+      es: 'Cómo instalar, usar y aprovechar al máximo Ham2K Power Logger.',
     },
     sections: [
       { id: 'getting-started', title: { en: 'Getting Started', es: 'Primeros pasos' } },
@@ -50,8 +50,8 @@ export const manuals = [
       es: 'Documentación técnica de las extensiones de Ham2K',
     },
     description: {
-      en: 'Build extensions for Ham2K Power Logger and publish them to the catalog.',
-      es: 'Crea extensiones para Ham2K Power Logger y publícalas en el catálogo.',
+      en: 'How to build and share extensions for Ham2K Power Logger, with a complete technical reference.',
+      es: 'Cómo crear y compartir extensiones para Ham2K Power Logger, con una referencia técnica completa.',
     },
     sections: [
       { id: 'basics', title: { en: 'The Basics', es: 'Conceptos básicos' } },
@@ -68,8 +68,8 @@ export const manuals = [
       es: 'Cómo usar agentes de IA con las aplicaciones de Ham2K',
     },
     description: {
-      en: 'Connect an agent app such as Claude to Ham2K Power Logger, and decide what it may do.',
-      es: 'Conecta una aplicación de agente, como Claude, a Ham2K Power Logger y decide qué puede hacer.',
+      en: 'How to connect an agent app such as Claude to Ham2K Power Logger, and decide what it may do.',
+      es: 'Cómo conectar una aplicación de agente, como Claude, a Ham2K Power Logger y decidir qué puede hacer.',
     },
     sections: [
       { id: 'getting-started', title: { en: 'Getting Started', es: 'Primeros pasos' } },

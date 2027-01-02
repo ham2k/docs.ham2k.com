@@ -1,9 +1,9 @@
 ---
 title: Ham2K Power Logger Users’ Guide
-description: Install Ham2K Power Logger, set it up, and learn your way around it.
+description: How to install, use and get the most out of Ham2K Power Logger.
 template: splash
 hero:
-  tagline: Install Ham2K Power Logger, set it up, and learn your way around it.
+  tagline: How to install, use and get the most out of Ham2K Power Logger.
   image:
     file: ../../../assets/power-logger-desktop.png
     alt: Ham2K Power Logger's main window, with a list of operations beside a panel of solar conditions.

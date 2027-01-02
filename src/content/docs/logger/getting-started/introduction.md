@@ -5,11 +5,11 @@ sidebar:
   order: 1
 ---
 
-Ham2K Power Logger (or Logger, for short) is a logging app for amateur radio operators. You use it to record the contacts you make, whether you're activating a park, working a contest or operating from home, and to get those contacts out again as files you can submit or upload.
+Ham2K Power Logger (or Logger, for short) is a logging app for amateur radio operators. It records the contacts you make, whether you're activating a park, working a contest or operating from home, and exports them as files you can submit or upload.
 
 ## What it does
 
-- Keeps your contacts in **operations**: one for each activation, contest, event or session at the radio.
+- Organizes your contacts into **operations**: one for each activation, contest, event or session at the radio.
 - Supports programs such as Parks on the Air, Summits on the Air and World Wide Flora & Fauna, and contests such as ARRL Field Day, Winter Field Day and the state QSO parties, among many others. It asks for the right exchange and keeps score.
 - Shows spots, and lets you spot yourself.
 - Controls your radio, so the frequency and mode in the log follow the dial, and can send CW and voice messages through it.
@@ -21,7 +21,7 @@ Ham2K Power Logger is free and open source.
 
 ## Installation
 
-Ham2K Power Logger is the same app on every platform. In a wide window you see several panels side by side, and on a phone you see them as tabs. Where a feature exists only on some platforms, the page about it says so.
+Ham2K Power Logger is the same app on every platform. A wide window shows several panels side by side, and a phone shows them as tabs. Where a feature exists only on some platforms, the page about it says so.
 
 - On macOS, download the [disk image](https://ham2k.com/downloads/?platform=macos-universal), open it and install the app as you'd install any other.
 - On Windows, download the [installer](https://ham2k.com/downloads/?platform=windows-x64) and open it.
@@ -29,7 +29,7 @@ Ham2K Power Logger is the same app on every platform. In a wide window you see s
 - On Android, join the [Play Store testing program](https://play.google.com/apps/testing/com.ham2k.logger.next), and the store installs the app.
 - On iPhone and iPad, join on [TestFlight](https://testflight.apple.com/join/bYNsH8B5), and it installs the app.
 
-You'll find every build on the [downloads page](https://ham2k.com/downloads/). The macOS and Windows downloads are signed. The Linux builds aren't, so your system may warn you before it opens one.
+The [downloads page](https://ham2k.com/downloads/) has every build. The macOS and Windows downloads are signed. The Linux builds aren't, so your system may warn you before it opens one.
 
 ### Editions
 
@@ -44,10 +44,10 @@ The two editions are separate apps with separate data and settings, so you can i
 
 A new install asks a few questions before it shows the home screen. Select **Back** to return to the previous question. You can change every answer later in **Settings**.
 
-1. **Link an existing account?** You only see this on a phone or tablet that has another Ham2K app installed, such as Ham2K Portable Logger. Choose the link option to use the same account, which brings your callsign and logs across, or **Set up fresh** to start empty.
+1. **Link an existing account?** This appears only on a phone or tablet that has another Ham2K app installed, such as Ham2K Portable Logger. Choose the option that starts with **Link with** to use the same account, which brings your callsign and logs across, or **Set up fresh** to start empty.
 2. **What's your callsign?** Type it into **Operator's Callsign**. If you already sync other devices through Ham2K Log Filer, select **Already have an account?** to link this device to that account.
 3. **Favorite Activities.** Switch on any of **Parks On The Air**, **Summits On The Air** and **World Wide Flora & Fauna** that you take part in. You can choose from many more later: see [Activities](/logger/activities/activities/).
-4. **Cloud Sync.** With **Enable Cloud Sync** on, Ham2K Log Filer keeps a backup of your logs and syncs them between your devices. It's free, and a paid subscription makes it faster. Turn it off and your log lives on this device only. See [Sync and accounts](/logger/data/sync/).
+4. **Cloud Sync.** With **Enable Cloud Sync** on, Ham2K Log Filer stores a backup of your logs and syncs them between your devices. It's free, and a paid subscription makes it faster. With it off, your log is on this device only. See [Sync and accounts](/logger/data/sync/).
 5. **Data & Privacy.** **Share app usage data** sends performance, crash and usage data to the Ham2K team. It starts on: switch it off if you'd rather not. **Share Operation Data** allows features that share your operation data with other users. You can change both at any time.
 6. Select **Done**. The Logger downloads the reference data for the activities you chose, then opens the home screen.
 
@@ -55,7 +55,7 @@ A new install asks a few questions before it shows the home screen. Select **Bac
 
 ## Automatic updates
 
-When a newer version is out, you'll see an **Update available** notice. Select **Get it** to open the page to download it from. How the new version reaches you depends on the platform:
+An **Update available** notice appears when a newer version is out. Select **Get it** to open the page to download it from. How you get the new version depends on the platform:
 
 - **macOS and Windows**: the app has its own updater. It offers the new version, downloads it and installs it.
 - **Linux**: there's no built-in updater. Download the newer AppImage from the downloads page and use it in place of the old one.
@@ -68,9 +68,9 @@ To check by hand, open **Settings**, choose **About** and select **Check for Upd
 Two messages are worth knowing about:
 
 - **An important update is waiting** means a fix you should have is ready. Restart the app to apply it, or select **Ignore for now** if you're in the middle of something.
-- **This build has expired** means the build is old enough that you should replace it. **Visit ham2k.com** takes you to a newer one, and **Continue anyway** lets you carry on logging.
+- **This build has expired** means the build is old enough that you should replace it. **Visit ham2k.com** takes you to a newer one, and **Continue anyway** lets you go on logging.
 
-After an update, the Logger shows you once what changed. You'll find the same notes under **Release Notes** in **Settings**, **About**.
+After an update, the Logger shows once what changed. The same notes are under **Release Notes** in **Settings**, **About**.
 
 ## Working without an internet connection
 
@@ -82,11 +82,11 @@ The Logger stores your log on the device you log on, so you can log with no conn
 - refreshing reference data, such as the lists of parks and summits
 - installing new extensions
 
-You can look up callsigns offline too: the [offline lookup extensions](/logger/finding-stations/callsign-lookups/#where-the-information-comes-from) keep a copy of the data for certain countries, including the US and Canada, on your device.
+You can look up callsigns offline too: the [offline lookup extensions](/logger/finding-stations/callsign-lookups/#where-the-information-comes-from) store a copy of the data for certain countries, including the US and Canada, on your device.
 
-The Logger downloads reference data ahead of time, so that it's there in the field. You can see each file and refresh it under **Offline Data** in **Settings**, in the **Accounts, Services & Data Sources** panel.
+The Logger downloads reference data ahead of time, so that it's there in the field. **Offline Data** in **Settings**, in the **Accounts, Services & Data Sources** panel, lists each file and lets you refresh it.
 
-A cloud icon at the right end of the status bar shows whether the Logger can reach the internet. Select it to read **Internet: connected** or **Internet: OFFLINE**. While you're offline, the Logger pauses lookups, spots and data files, and logging carries on. Contacts you log offline wait on the device, and the Logger uploads them once sync can reach the server again.
+A cloud icon at the right end of the status bar shows whether the Logger is connected to the internet. Select it to read **Internet: connected** or **Internet: OFFLINE**. While you're offline, the Logger pauses lookups, spots and data files, and logging continues. Contacts you log offline wait on the device, and the Logger uploads them once sync can connect to the server again.
 
 ## If you are coming from Ham2K Portable Logger
 

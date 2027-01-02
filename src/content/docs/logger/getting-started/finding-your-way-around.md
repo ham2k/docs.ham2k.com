@@ -7,7 +7,7 @@ sidebar:
 
 Ham2K Power Logger has a small number of screens. This page names their parts, so the rest of the guide can refer to them.
 
-What you see depends on how wide the window is. A wide window, such as a desktop window, a tablet or a large phone held sideways, shows panels side by side. A narrow one, such as a phone held upright or a desktop window dragged narrow, shows one panel at a time.
+The layout depends on how wide the window is. A wide window, such as a desktop window, a tablet or a large phone held sideways, shows panels side by side. A narrow one, such as a phone held upright or a desktop window dragged narrow, shows one panel at a time.
 
 ## The home screen
 
@@ -31,11 +31,11 @@ On narrow screens, such as on mobile phones, the rail is hidden until you tap on
 
 ![The Ham2K logo highlighted at the top left, and the navigation rail below it with its labels showing: Operations, Maps, and Settings at the bottom](./way-around-rail.png)
 
-Some [experimental features](/logger/customizing/experiments/) add entries to the rail.
+Some [experimental features](/logger/customizing/experiments/) add options to the rail.
 
 ### The Operations List
 
-Each row is one operation: its callsign and title, how many contacts it holds, what it was for, and its date. The most recent is at the top. Select a row to open the operation.
+Each row is one operation: its callsign and title, how many contacts it has, what it was for, and its date. The most recent is at the top. Select a row to open the operation.
 
 Select **New operation** to create an operation and open it. [Operations](/logger/logging/operations/) covers what you can do with them.
 
@@ -43,7 +43,7 @@ You can rearrange the home screen's panels: see [Layouts and panels](/logger/cus
 
 ### Quick Lookup
 
-The **Quick Lookup** field runs along the bottom of the home screen. Type a callsign to see what the Logger knows about that station, and press <kbd>Enter</kbd> for the full details. It also takes [commands](/logger/logging/commands/), so you can change a setting or jump to another screen from here. <kbd>Esc</kbd> clears the field.
+The **Quick Lookup** field runs along the bottom of the home screen. Type a callsign to see what the Logger knows about that station, and press <kbd>Enter</kbd> for the full details. You can also type [commands](/logger/logging/commands/) here, to change a setting or go to another screen. <kbd>Esc</kbd> clears the field.
 
 ## The Maps screen
 
@@ -53,7 +53,7 @@ The **Quick Lookup** field runs along the bottom of the home screen. Type a call
 
 ## An open operation
 
-An operation takes over the whole window, covering the rail. Select the back button at the top left to return to the home screen.
+An operation fills the whole window, covering the rail. Select the back button at the top left to return to the home screen.
 
 In a wide window, an operation has:
 
@@ -83,7 +83,7 @@ On a narrow screen, such as on a phone, the logging panel and the other panels a
 | **SPOTS** | Stations spotted on the air. See [Spots and self-spotting](/logger/finding-stations/spots/). |
 | **MAP** | Where your contacts are. |
 
-You can add more panels, for example a clock, the weather, solar conditions, radio controls, a panadapter and more, and arrange them as you like. See [Layouts and panels](/logger/customizing/layouts/).
+More panels are available, for example a clock, the weather, solar conditions, radio controls, a panadapter and more, and you can arrange them as you like. See [Layouts and panels](/logger/customizing/layouts/).
 
 ## The logging panel
 
@@ -91,7 +91,7 @@ From top to bottom, the logging panel has:
 
 1. **The list of contacts**, oldest at the top. Select a contact to load it into the fields and change it.
 2. **The secondary logging controls**: **Time**, **Radio** and others, which show the time, frequency, mode and other details the Logger will save with your next contact. Select a control to open its fields above the row. **More** opens every field of the contact.
-3. **The information area**. While you type a callsign, you see the lookup for that station here, along with notes such as **Worked Before** or **Dupe!**. When the call field is empty, you see a summary of the operation. Select it to open the full information: the **INFO** panel if the window has one, a sheet over the log if not.
+3. **The information area**. While you type a callsign, it shows the lookup for that station, along with notes such as **Worked Before** or **Dupe!**. When the call field is empty, it shows a summary of the operation. Select it to open the full information: the **INFO** panel if the window has one, a sheet over the log if not.
 4. **The FYI line**, which has its own section below.
 5. **The primary logging controls**, the fields on the main logging row: **Their call**, then **Sent** and **Rcvd**, then any fields the operation's contest or activity adds. <kbd>Space</kbd> moves to the next field and <kbd>Enter</kbd> logs.
 
@@ -103,17 +103,17 @@ Select the button on the panel's tab, or on its header, to open **Logging Settin
 
 ### The FYI line
 
-The FYI line is a single line directly above the primary logging controls for news about your station as it is right now: a message the keyer is sending, a high SWR reading from the radio, who just spotted you. It takes no room when there's nothing to say, and each message leaves when it stops being true.
+The FYI line is a single line directly above the primary logging controls for news about your station as it is right now: a message the keyer is sending, a high SWR reading from the radio, who just spotted you. It takes no room when there's nothing to say, and each message disappears when it stops being true.
 
 ![The FYI line highlighted between the information area and the primary logging controls, with the message Spotted by W1AW on 14.285.0](./way-around-fyi.png)
 
 ## The status area
 
-The Logger tells you what it's doing in a bar across the bottom of the window.
+A bar across the bottom of the window shows what the Logger is doing.
 
-- **Messages** appear in the bar: a sync in progress, a data file downloading, the answer to a command you typed. Most go away by themselves. When several are waiting, select the bar to list them. If a message is too long for the bar, select it to open it in full.
-- **Status icons** sit at the right end. The cloud icon shows whether the Logger can reach the internet, and a radio you've set up has an icon too. Select any of them for a list that says what each one means, such as **Internet: connected**.
-- **Notices** are cards that rise above the bar for things you shouldn't miss, such as a failed download or an available update. Dismiss them when you've read them. You'll find earlier ones under **Notices & Messages** in **Settings**, **About**.
+- **Messages** appear in the bar: a sync in progress, a data file downloading, the result of a command you typed. Most go away by themselves. When several are waiting, select the bar to list them. If a message is too long for the bar, select it to open it in full.
+- **Status icons** are at the right end. The cloud icon shows whether the Logger is connected to the internet, and a radio you've set up has an icon too. Select any of them for a list that says what each one means, such as **Internet: connected**.
+- **Notices** are cards that appear above the bar for things you shouldn't miss, such as a failed download or an available update. Dismiss them when you've read them. Earlier ones are under **Notices & Messages** in **Settings**, **About**.
 
 ![The right end of the bar with the cloud icon selected, and the list above it saying Internet: connected](./way-around-status.png)
 
@@ -129,7 +129,7 @@ The Logger tells you what it's doing in a bar across the bottom of the window.
 | **Application Preferences** | How the app looks and behaves: language, theme, font scale, logging options. It has a search box. |
 | **Station Configuration** | Your radios and other equipment. See [Radio control](/logger/station/radio-control/). |
 | **Cloud Sync** | Backup and sync through Ham2K Log Filer. See [Sync and accounts](/logger/data/sync/). |
-| **Accounts, Services & Data Sources** | Logins for services such as QRZ.com, and the reference data kept on the device. |
+| **Accounts, Services & Data Sources** | Logins for services such as QRZ.com, and the reference data stored on the device. |
 | **Extensions & Features** | Activities, contests, panels and other features you can switch on. See [Extensions](/logger/customizing/extensions/). |
 | **Keyboard Shortcuts** | The keys for the app's commands, which you can change. See [Choosing your own keys](/logger/logging/keyboard/#choosing-your-own-keys). |
 | **Help & Resources** | Links to the community and to support. |

@@ -7,9 +7,9 @@ sidebar:
 
 Small things that save time once you know them. Each links to the page that covers its subject in full.
 
-## Type commands where you type callsigns
+## Commands in the call field
 
-You can type commands into the call field as well as callsigns. Type one and the Logger shows what it's about to do, such as "Change band to 20m?". Press <kbd>Enter</kbd> to do it.
+You can type commands as well as callsigns into the call field. Type a command and the Logger shows what it's about to do, such as "Change band to 20m?". Press <kbd>Enter</kbd> to do it.
 
 | Type | To |
 | --- | --- |
@@ -24,22 +24,22 @@ You can type commands into the call field as well as callsigns. Type one and the
 | `FIND W1AW` | Find a station in the log. |
 | `GO MAPS`, `GO SETTINGS` | Go to another screen. |
 
-Most of these also work in **Quick Lookup** on the home screen and in the command palette. For the ones about an operation, such as spotting, you need an operation open. [Commands](/logger/logging/commands/) has the full list.
+Most of these also work in **Quick Lookup** on the home screen and in the command palette. The ones about an operation, such as spotting, need an operation open. [Commands](/logger/logging/commands/) has the full list.
 
 ## Callsigns
 
 - **Several stations in one go.** Separate callsigns with commas, `KN2X,W8NI`, and <kbd>Enter</kbd> logs one contact for each with the same details. This is handy when one station hands the microphone around. In a contest where you send serial numbers, the Logger logs only the callsign the cursor is in, and the others wait in the field.
 - **Hold other callers.** Several stations called at once, and you copied `W1AW` and part of another? Type `K2//W1AW` to keep `K2` in the field while you work `W1AW`, then complete it for the next contact. See [Call stacking](/logger/logging/logging-contacts/#call-stacking).
-- **Not sure of a callsign?** Type a `?` in place of what you missed, like `W1A?`, and log it. You'll see the call in orange in the list, so you can find and fix it later. The Logger doesn't look it up, and it doesn't count toward a score until you complete it.
+- **Not sure of a callsign?** Type a `?` in place of what you missed, like `W1A?`, and log it. The call appears in orange in the list, so you can find and fix it later. The Logger doesn't look it up, and it doesn't count toward a score until you complete it.
 - **On a phone, type a period for a slash.** `EA3XYZ.P` becomes `EA3XYZ/P`, which saves a trip to the symbols keyboard.
 - **On a phone, add a row of numbers.** Turn on the **Numbers Row** setting to put number keys above the on-screen keyboard while you log. **Slash and period key** adds one more key to it.
 
 ## Signal reports
 
-- **Leave them empty.** With nothing in **Sent** or **Rcvd**, you log the default: `59` on phone, `599` on CW.
+- **Leave them empty.** With nothing in **Sent** or **Rcvd**, the Logger uses the default: `59` on phone, `599` on CW.
 - **Type the part that matters.** `5` becomes `55`, and on CW `5` becomes `559` and `57` becomes `579`.
-- **Cut numbers are fine.** Type `5NN` and you log `599`.
-- **Change the defaults.** You'll find the **Default report** settings, one each for phone, CW and data, and FT8 and weak-signal modes, among the logging options in **Settings**.
+- **Cut numbers are fine.** Type `5NN` to log `599`.
+- **Change the defaults.** The **Default report** settings, one each for phone, CW and data, and FT8 and weak-signal modes, are among the logging options in **Settings**.
 
 ## Parks on the Air references
 
