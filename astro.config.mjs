@@ -5,6 +5,7 @@ import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
 import starlightSidebarTopics from 'starlight-sidebar-topics';
 
+import { branch, isNext, site } from './src/edition.mjs';
 import { manuals } from './src/manuals.mjs';
 import { systemKeys, systemKeysScript } from './src/plugins/system-keys.mjs';
 
@@ -26,21 +27,23 @@ const topics = manuals.map((manual) => ({
 }));
 
 export default defineConfig({
-  site: 'https://docs.ham2k.com',
+  site,
   // Shows each reader the keyboard shortcuts of their own system.
   markdown: { processor: satteri({ mdastPlugins: [systemKeys()] }) },
   integrations: [
     starlight({
-      title: 'Ham2K Docs',
+      title: isNext ? 'Ham2K Docs (Next)' : 'Ham2K Docs',
       description: 'Manuals and technical documentation for Ham2K apps.',
       favicon: '/favicon-32x32.png',
       head: [
         { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32' } },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
         { tag: 'script', content: systemKeysScript },
+        // Searches should find the docs for the Official Release.
+        ...(isNext ? [{ tag: /** @type {const} */ ('meta'), attrs: { name: 'robots', content: 'noindex' } }] : []),
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/ham2k/docs.ham2k.com' }],
-      editLink: { baseUrl: 'https://github.com/ham2k/docs.ham2k.com/edit/main/' },
+      editLink: { baseUrl: `https://github.com/ham2k/docs.ham2k.com/edit/${branch}/` },
       lastUpdated: true,
       customCss: [
         '@fontsource-variable/roboto',

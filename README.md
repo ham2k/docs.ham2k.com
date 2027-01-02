@@ -29,9 +29,26 @@ page's frontmatter.
 
 ## How it is published
 
-Cloudflare Pages builds and publishes every push to `main` at
-[docs.ham2k.com](https://docs.ham2k.com), and gives every other branch and pull
-request a preview of its own. The project is `docs-ham2k-com` in the Ham2K account. It
+The site is published twice, from two branches:
+
+| Branch | Address | Describes |
+| --- | --- | --- |
+| `main` | [docs.ham2k.com](https://docs.ham2k.com) | the Official Release, updated once a month |
+| `next` | [next-docs.ham2k.com](https://next-docs.ham2k.com) | the Next Edition |
+
+- **Corrections to what's already published** go to `main`, and then `main` is merged
+  into `next`.
+- **Changes that come with a Next release** go to `next`. Once it describes a release,
+  tag it with the build's number, as in `next-204`.
+- **When an Official Release comes out**, merge the tag of the Next build it was made
+  from into `main`.
+
+`src/edition.mjs` has what differs between the two: the address, the notice at the top
+of each page, and a tag that asks search engines to leave the Next docs out. Run
+`DOCS_EDITION=next npm run build` to see them.
+
+Cloudflare Pages builds and publishes every push to either branch, and gives every other
+branch and pull request a preview of its own. The project is `docs-ham2k-com` in the Ham2K account. It
 runs the same check and build as above, after fetching the full git history, which the
 "Last updated" dates come from. If either fails, the site stays as it was.
 
@@ -40,6 +57,7 @@ runs the same check and build as above, after fetching the full git history, whi
 ```
 src/
   manuals.mjs              the list of manuals: ids, titles, sections
+  edition.mjs              what differs between the Official and the Next docs
   content/docs/
     index.mdx              the library page
     logger/                one folder per manual, named by its id
@@ -58,7 +76,8 @@ src/
                            the bar of dropdowns under the header on narrow screens
     MobileMenuFooter.astro the links and settings in the menu on phones
     SiteTitle.astro        the logo and title in the header bar
-  route-data.ts            keeps What's new out of the Previous and Next links
+  route-data.ts            the notice on the Next docs; keeps What's new
+                           out of the Previous and Next links
   styles/ham2k.css         Ham2K's colors, fonts and header bar
   assets/                  images shared between pages
 public/                    files served as they are (favicons)

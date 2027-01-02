@@ -1,11 +1,11 @@
-# Builds the site for every pull request and every push to main, so a broken
+# Builds the site for every pull request and every push to main or next, so a broken
 # page, link or frontmatter is caught before it merges. It does not deploy.
 name: Build
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, next]
 
 permissions:
   contents: read
