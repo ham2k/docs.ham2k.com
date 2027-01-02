@@ -40,6 +40,8 @@ The app comes in two editions:
 
 The two editions are separate apps with separate data and settings, so you can install both on one device. The Next Edition has "(Next)" in its name, and after each update it opens with a caution screen that lists what's new in that build.
 
+Each edition has docs of its own: [docs.ham2k.com](https://docs.ham2k.com) describes the Official Release, and [next-docs.ham2k.com](https://next-docs.ham2k.com) the Next Edition.
+
 ## The first time you start it
 
 A new install asks a few questions before it shows the home screen. Select **Back** to return to the previous question. You can change every answer later in **Settings**.

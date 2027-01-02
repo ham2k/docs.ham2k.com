@@ -9,7 +9,7 @@ These are the changes to these docs that are worth knowing about, newest first. 
 
 <p class="release">Extension API 36</p>
 
-The extension docs are now here, beside the Logger's guide, and you can search them all together. They cover version 36 of the extension API, the one in the December ’26 release. The docs on the catalog site stop at version 33, so if you've read those, this is what's new:
+The extension docs are now here, beside the Logger's guide, and you can search them all together. They cover version 36 of the extension API, the one in the December ’26 release, which is the Next Edition for now. The November ’26 release has version 33. The docs on the catalog site stop at version 33, so if you've read those, this is what's new:
 
 - **Themes.** An extension can offer color themes for the whole app. See [Themes](/extensions/hooks/themes/).
 - **Extensions without a build.** Two files written by hand, with no Node on the machine. See [An extension without a build](/extensions/basics/plain-scripts/).

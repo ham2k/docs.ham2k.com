@@ -131,7 +131,7 @@ A bar across the bottom of the window shows what the Logger is doing.
 | **Cloud Sync** | Backup and sync through Ham2K Log Filer. See [Sync and accounts](/logger/data/sync/). |
 | **Accounts, Services & Data Sources** | Logins for services such as QRZ.com, and the reference data stored on the device. |
 | **Extensions & Features** | Activities, contests, panels and other features you can switch on. See [Extensions](/logger/customizing/extensions/). |
-| **Keyboard Shortcuts** | The keys for the app's commands, which you can change. See [Choosing your own keys](/logger/logging/keyboard/#choosing-your-own-keys). |
+| **Keyboard Shortcuts** | The keys for the app's commands, which you can change. This is an experimental feature for now. See [Choosing your own keys](/logger/logging/keyboard/#choosing-your-own-keys). |
 | **Help & Resources** | Links to the community and to support. |
 | **About** | The version you're running, updates, notices, release notes and credits. |
 

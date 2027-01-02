@@ -7,9 +7,9 @@ These are the changes to this manual that are worth knowing about, newest first.
 
 ## December 30, 2026
 
-<p class="release">December ’26 release</p>
+<p class="release">November ’26 release</p>
 
-This is the first edition of the manual. It describes the December '26 release of Ham2K Power Logger.
+This is the first edition of the manual. It describes the November '26 release of Ham2K Power Logger.
 
 - **Just starting?** See [Connecting an agent](/ai-agents/getting-started/connecting-an-agent/).
 - **Already connected?** Look over [what you let your agent do](/ai-agents/guides/permissions/).

@@ -7,9 +7,9 @@ These are the changes to this guide that are worth knowing about, newest first. 
 
 ## December 30, 2026
 
-<p class="release">December ’26 release</p>
+<p class="release">November ’26 release</p>
 
-This is the first edition of the guide. It describes the December '26 release, which is the Next Edition for now. If you use the Official Release, some of these features may only arrive with the next monthly update. See [Editions](/logger/getting-started/introduction/#editions).
+This is the first edition of the guide. It describes the November '26 release. If you use the Next Edition, it has [docs of its own](https://next-docs.ham2k.com/logger/). See [Editions](/logger/getting-started/introduction/#editions).
 
 - **New to the Logger?** Start with [Your first operation](/logger/getting-started/your-first-operation/).
 - **Moving from Ham2K Portable Logger (PoLo)?** See [Moving from PoLo](/logger/data/importing/#moving-from-polo) to bring your logs with you.

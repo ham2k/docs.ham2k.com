@@ -109,7 +109,7 @@ A shortcut that would type a character, such as <kbd>&#39;</kbd> or a combinatio
 
 ### Choosing your own keys
 
-**Keyboard Shortcuts**, in **Settings**, lets you change the keys in these tables, except the fixed ones, and give a key to a command you'd otherwise type.
+Choosing your own keys is an [experimental feature](/logger/customizing/experiments/) for now. Type `EXP KB` in the call field to turn it on. **Keyboard Shortcuts**, in **Settings**, then lets you change the keys in these tables, except the fixed ones, and give a key to a command you'd otherwise type.
 
 The keys the Logger comes with are a set called **App Defaults**, which you can't change. To make your own, open **Manage Shortcut Sets…**, duplicate **App Defaults**, and change the copy. You can have several sets, and export or import them as files.
 
